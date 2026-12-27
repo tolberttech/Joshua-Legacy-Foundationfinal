@@ -13,6 +13,8 @@ Static site served by GitHub Pages from `main`. No build step is needed to publi
 - `script.js`: menu, forms, the river crossing on the home page, reveal on scroll
 - `assets/brand/`: logos as SVG (`logo`, `mark` and `stemach`, each with a `-reversed` version for purple backgrounds), favicon and share image
 - `assets/photos/`: photographs and illustrations
+- `assets/team/`: team portraits
+- `sitemap.xml`: written by `tools/build_layout.py` for search engines
 
 ## Brand
 
