@@ -111,7 +111,7 @@
         if (en.target.classList.contains('fig')) count(en.target);
       });
     }, { threshold: 0.15 });
-    document.querySelectorAll('.pillars, .portraits a, .bleed, .flagship li:first-child .fig').forEach(function (el) {
+    document.querySelectorAll('.pillars, .mission p, .portraits a, .bleed, .flagship li:first-child .fig').forEach(function (el) {
       var box = el.classList.contains('pillars') ? el.parentNode : el;
       if (box.getBoundingClientRect().top < innerHeight) return;
       box.classList.add('to-move'); show.observe(box);
