@@ -47,8 +47,10 @@ PARENT = {
 }
 PAGES = [h for _, links in MENU for h, _ in links] + [
     "addition.html", "challenge.html", "get-in-touch.html", "support-donate.html",
+    "privacy.html", "404.html",
 ]
 
+SITE = "https://joshualegacyfoundation.org"
 EMAIL = "info@joshualegacyfoundation.org"
 PHONE, TEL = "+231 772 257 667", "+231772257667"
 FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
@@ -170,9 +172,21 @@ def footer():
       <div class="foot-links">{cols}
         <div><h3>Contact</h3><ul><li>Monrovia, Liberia</li><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
       </div>
-      <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia.</p>
+      <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
     </div>
   </footer>"""
+
+
+def from_root(html):
+    """404.html is served at any address, so its links must start at the site root."""
+    return re.sub(r'((?:href|src)=")(?![#/]|[a-z]+:)', r"\1/", html)
+
+
+def sitemap():
+    pages = [h for _, links in MENU for h, _ in links] + ["support-donate.html", "privacy.html"]
+    urls = "".join(f"  <url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>\n" for p in pages)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + urls + "</urlset>\n")
 
 
 def region(name, body):
@@ -195,6 +209,9 @@ if __name__ == "__main__":
         html = html.replace("\r\n", "\n")
         for name, body in (("head", HEAD), ("sprite", sprite()), ("header", header(page)), ("footer", footer())):
             html = put(html, name, body)
+        if page == "404.html":
+            html = from_root(html)
         with open(path, "w", encoding="utf-8", newline="") as fh:
             fh.write(html.replace("\n", "\r\n") if crlf else html)
+    (ROOT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     print("updated", len(PAGES), "pages")
