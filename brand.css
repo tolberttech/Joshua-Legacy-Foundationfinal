@@ -772,3 +772,5 @@ main:has(> .band:not(.on-purple):last-child) + .site-footer::before { content: '
 .funds p { font-size: var(--t-lead); line-height: 1.5; margin-bottom: 2rem; }
 .funds .btn { margin-top: auto; }
 @media (max-width: 960px) { .funds .wrap { grid-template-columns: minmax(0, 1fr); } }
+#main .stat-banner h2 { color: #fff; text-align: left; }
+#main .stat-banner .stat-grid { margin-top: 2.5rem; }
