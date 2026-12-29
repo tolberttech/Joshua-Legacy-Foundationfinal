@@ -774,3 +774,4 @@ main:has(> .band:not(.on-purple):last-child) + .site-footer::before { content: '
 @media (max-width: 960px) { .funds .wrap { grid-template-columns: minmax(0, 1fr); } }
 #main .stat-banner h2 { color: #fff; text-align: left; }
 #main .stat-banner .stat-grid { margin-top: 2.5rem; }
+.foot-links > div:last-child { max-width: 19rem; }

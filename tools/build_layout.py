@@ -52,7 +52,8 @@ PAGES = [h for _, links in MENU for h, _ in links] + [
 
 SITE = "https://joshualegacyfoundation.org"
 EMAIL = "info@joshualegacyfoundation.org"
-PHONE, TEL = "+231 772 257 667", "+231772257667"
+PHONE, TEL = "+231 880 751 751", "+231880751751"
+PHONE2, TEL2 = "+231 772 257 667", "+231772257667"
 FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
 
 ICONS = {
@@ -147,7 +148,7 @@ def header(page):
       <button class="menu-close" id="drawerCloseBtn" type="button">{icon("x")}Close</button>
     </div>
     <nav class="wrap menu-groups" aria-label="All pages">{groups}</nav>
-    <div class="wrap menu-foot"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TEL}">{PHONE}</a><span>Monrovia, Liberia</span></div>
+    <div class="wrap menu-foot"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TEL}">{PHONE}</a><a href="tel:{TEL2}">{PHONE2}</a><span>Bentolcity, Liberia</span></div>
   </div>"""
 
 
@@ -170,7 +171,7 @@ def footer():
         </form>
       </div>
       <div class="foot-links">{cols}
-        <div><h3>Contact</h3><ul><li>Monrovia, Liberia</li><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
+        <div><h3>Contact</h3><ul><li>William R. Tolbert Boulevard, Bentolcity, Montserrado County, Liberia</li><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="tel:{TEL2}">{PHONE2}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
       </div>
       <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
     </div>
