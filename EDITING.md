@@ -1,6 +1,6 @@
 # How to update the website
 
-1. Open [the editing forms](https://github.com/tolbertinnovation-debug/Joshua-Legacy-Foundationfinal/issues/new/choose) and sign in to GitHub.
+1. Open [the editing forms](https://github.com/tolberttech/Joshua-Legacy-Foundationfinal/issues/new/choose) and sign in to GitHub.
 2. Choose a form, fill it in and press **Create**.
 3. In a minute or two GitHub replies on the form. It says the change is published, or what to correct.
 
