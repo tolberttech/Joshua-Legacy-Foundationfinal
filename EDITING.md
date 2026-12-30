@@ -10,6 +10,16 @@ Open <https://joshualegacyfoundation.org/studio.html>. Change the site by chat, 
 
 You can add photos (JPG, PNG), videos (MP4, WebM, up to 40 MB, or a YouTube link) and documents (PDF, Word, Excel, PowerPoint, up to 40 MB). Location data is removed from photos and MP4 videos. It is not removed from documents or WebM videos.
 
+### One password for everyone
+
+In the Studio, open **Content**, then **One password for everyone**. Write the five words down and turn it on. After that, anyone with the words can open the Studio on any phone or computer, with nothing to set up.
+
+- The Studio makes the words itself. A password that a person chooses can be guessed, and this one protects the whole site.
+- When the GitHub code expires, sign in with a new one, open the same screen and choose **Put in a new GitHub code, keep the password**.
+- To stop someone who knows the password, make a new GitHub code, choose **Change the password**, then delete the old code on GitHub.
+
+### Your own password on one device
+
 To change your password, open **Content**, then **My password**. If you forget it, or the GitHub code expires, press **I forgot it, or I have a new GitHub code**.
 
 If a device is lost, or someone sees the code or password, delete the code at <https://github.com/settings/personal-access-tokens> and make a new one. That locks every device that used it.

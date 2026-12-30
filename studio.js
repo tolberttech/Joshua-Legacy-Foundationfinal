@@ -203,17 +203,21 @@ function start() {
       const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
       return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     },
-    async lock(password, secret) {
+    async seal(password, secret) {
       const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
       const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.key(password, salt), new TextEncoder().encode(secret));
-      this.write({ salt: [...salt], iv: [...iv], data: [...new Uint8Array(data)], wrong: 0 });
+      return { salt: [...salt], iv: [...iv], data: [...new Uint8Array(data)] };
     },
+    async unseal(password, v) {
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.iv) }, await this.key(password, new Uint8Array(v.salt)), new Uint8Array(v.data)));
+    },
+    async lock(password, secret) { this.write({ ...await this.seal(password, secret), wrong: 0 }); },
     async open(password) {
       const v = this.read();
       try {
-        const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.iv) }, await this.key(password, new Uint8Array(v.salt)), new Uint8Array(v.data));
+        const out = await this.unseal(password, v);
         this.write({ ...v, wrong: 0 });
-        return new TextDecoder().decode(out);
+        return out;
       } catch {
         v.wrong++;
         this.write(v.wrong < 10 ? v : null);
@@ -221,6 +225,20 @@ function start() {
       }
     }
   };
+  /* One password for everyone. studio-access.json is public and holds a GitHub code encrypted with it, so
+     anyone may try to guess it. That is why the Studio makes this password itself: five random words out of
+     2,048 (2^55 choices), each guess slowed by 600,000 rounds. Never let a person choose this one. */
+  let shared = null, viaShared = store.get('studio-shared') === 'yes';
+  const sameWords = s => s.toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+  async function getShared() {
+    const v = await fetch('studio-access.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    shared = v && [v.salt, v.iv, v.data].every(Array.isArray) ? v : null;
+  }
+  async function newWords() {
+    const list = await fetch('studio-words.json').then(r => r.json()).catch(() => null);
+    if (!list || list.length !== 2048) throw Error('The word list could not be loaded. Check your internet connection and try again.');
+    return [...crypto.getRandomValues(new Uint16Array(5))].map(n => list[n % 2048]).join(' ');
+  }
   function checkPassword(a, b) {
     const easy = a.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (a.length < 12) throw Error('Use at least 12 characters.');
@@ -242,12 +260,14 @@ function start() {
   const plain = s => { const t = document.createElement('textarea'); t.innerHTML = s; return tidy(t.value); };
 
   /* GitHub ----------------------------------------------------------------------------------------- */
+  let expires = '';
   async function gh(path, { method = 'GET', body, raw, open } = {}) {
     let r;
     try {
       r = await fetch(API + path, { method, cache: 'no-store', referrerPolicy: 'no-referrer', body: body && JSON.stringify(body),
         headers: { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(open ? {} : { Authorization: 'Bearer ' + token }) } });
     } catch { throw Error('GitHub could not be reached. Check your internet connection and try again.'); }
+    if (!open) expires = r.headers.get('github-authentication-token-expiration') || expires;
     if (r.ok) return raw ? r.text() : r.status === 204 ? null : r.json();
     const e = Error(r.status === 401 ? 'GitHub did not accept the code. It may have expired, so make a new one.'
       : r.status === 403 || r.status === 404 ? 'This GitHub code cannot change the website. Make a new one with Contents set to “Read and write” for this repository.'
@@ -532,7 +552,8 @@ function start() {
     $('content').replaceChildren(el('h2', { textContent: 'Content' }), el('ul', { className: 'kinds' },
       ...COLLECTIONS.map(t => row(TYPES[t].name, now[t].length ? now[t].length + ' on the site' : 'Nothing yet', () => listScreen(t))),
       row('Contact details and funds', 'Used on every page', detailsForm),
-      row('My password', 'Change it on this device', passwordForm),
+      row('One password for everyone', shared ? 'It is on' : 'Open the Studio anywhere with no setup', everyoneForm),
+      ...(viaShared ? [] : [row('My password', 'Change it on this device', passwordForm)]),
       row('Words and pictures on a page', 'Choose a page, then click on it', () => { tab('preview'); $('page').focus(); })));
   }
   function listScreen(type) {
@@ -570,6 +591,46 @@ function start() {
       el('div', { className: 'fields' }, ...DETAILS.map(([k, label]) => el('div', {}, el('label', { htmlFor: 'd-' + k, textContent: label }), get[k] = el('input', { id: 'd-' + k, type: 'text', value: now.settings[k] })))), msg,
       btn('Save to the draft', () => { try { saveDetails(Object.fromEntries(Object.entries(get).map(([k, n]) => [k, n.value]))); tab('preview', true); msg.textContent = ''; } catch (e) { msg.textContent = e.message; } }));
   }
+  async function everyoneForm() {
+    const msg = el('p', { className: 'msg', role: 'alert' }), body = el('div', { className: 'fields' }), old = shared;
+    const secret = (id, label, help) => { const input = el('input', { id, type: 'password', autocomplete: 'off', spellcheck: false }); return { input, node: el('div', {}, el('label', { htmlFor: id, textContent: label }), help ? el('small', { textContent: help }) : null, input) }; };
+    const code = secret('e-code', old ? 'New GitHub code' : 'GitHub code (optional)', old && viaShared ? 'Make a new code on GitHub and paste it here.' : 'Leave this empty to use the code you signed in with.');
+    const now_ = secret('e-old', 'The password everyone uses now');
+    const words = el('p', { id: 'e-words', className: 'words' }), wrote = el('input', { type: 'checkbox', id: 'e-wrote' });
+    const task = el('select', { id: 'e-task' }, el('option', { value: 'renew', textContent: 'Put in a new GitHub code, keep the password' }), el('option', { value: 'change', textContent: 'Change the password' }));
+    const fresh = async () => { try { words.textContent = await newWords(); wrote.checked = false; msg.textContent = ''; } catch (e) { msg.textContent = e.message; } };
+    const paint = async () => {
+      const renew = old && task.value === 'renew';
+      body.replaceChildren(...[old ? el('div', {}, el('label', { htmlFor: 'e-task', textContent: 'What do you want to do?' }), task) : null, code.node, renew ? now_.node : null,
+        renew ? null : el('div', {}, el('b', { textContent: old ? 'The new password' : 'The password' }), words, el('div', { className: 'row2' }, btn('Make a different one', fresh, 'link'))),
+        renew ? null : el('label', { className: 'agree' }, wrote, el('span', { textContent: 'I wrote this password down. Nobody can look it up later.' }))].filter(Boolean));
+      if (!renew && !words.textContent) await fresh();
+    };
+    task.onchange = paint;
+    $('content').replaceChildren(btn('Back', home, 'link'), el('h2', { textContent: 'One password for everyone' }),
+      el('p', { textContent: 'Anyone who has this password can open the Studio on any phone or computer and change the whole website. Give it only to people you trust.' }), body, msg,
+      btn(old ? 'Save for everyone' : 'Turn it on for everyone', async () => {
+        const renew = old && task.value === 'renew', typed = code.input.value.trim(), before = token;
+        if (busy) return;
+        try {
+          if (typed && !/^[\w-]{20,}$/.test(typed)) throw Error('That does not look like a GitHub code. It starts with github_pat_.');
+          if (old && viaShared && (!typed || typed === token)) throw Error('Paste a new GitHub code. The one in use now cannot be used again here.');
+          if (!renew && !wrote.checked) throw Error('Write the password down, then tick the box.');
+          msg.textContent = 'Checking…';
+          const password = sameWords(renew ? now_.input.value : words.textContent);
+          if (renew) await vault.unseal(password, old).catch(() => { throw Error('That is not the password everyone uses now. Check the spelling of each word.'); });
+          if (typed) { token = typed; await gh(''); }
+          const file = JSON.stringify(await vault.seal(password, token)) + '\n';
+          msg.textContent = '';
+          if (!await publishAccess(file)) { token = before; return; }
+          shared = JSON.parse(file); viaShared = true;
+          store.set('studio-shared', 'yes'); store.set('studio-key', token); vault.write(null);
+          code.input.value = now_.input.value = words.textContent = '';
+          home();
+        } catch (e) { token = before; msg.textContent = e.message; }
+      }));
+    await paint();
+  }
   function passwordForm() {
     const a = el('input', { id: 'p1', type: 'password', autocomplete: 'new-password' }), b = el('input', { id: 'p2', type: 'password', autocomplete: 'new-password' }), msg = el('p', { className: 'msg', role: 'alert' });
     $('content').replaceChildren(btn('Back', home, 'link'), el('h2', { textContent: 'My password' }), el('p', { className: 'help', textContent: 'This changes the password on this device only. Use at least 12 characters.' }),
@@ -595,43 +656,64 @@ function start() {
   const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(Error('A file could not be read.')); r.readAsDataURL(blob); });
   const wait = ms => new Promise(ok => setTimeout(ok, ms));
   let busy = false;
+  /* Saves files to the "studio" branch and waits for the safety check to publish them or say why not */
+  async function send(tree, message, text) {
+    const parent = await gh('/git/commits/' + base);
+    const t = await gh('/git/trees', { method: 'POST', body: { base_tree: parent.tree.sha, tree: tree.map(x => ({ mode: '100644', type: 'blob', ...x })) } });
+    const c = await gh('/git/commits', { method: 'POST', body: { message, tree: t.sha, parents: [base] } });
+    try { await gh('/git/refs/heads/studio', { method: 'PATCH', body: { sha: c.sha, force: true } }); }
+    catch (e) { if (![404, 422].includes(e.status)) throw e; await gh('/git/refs', { method: 'POST', body: { ref: 'refs/heads/studio', sha: c.sha } }); }
+    text.textContent = 'Checking that everything is safe and works. This takes about a minute…';
+    let done;
+    for (let i = 0; i < 40 && !done; i++) {
+      await wait(6000);
+      done = await gh(`/commits/${c.sha}/status`, { open: true }).then(s => s.statuses.find(x => x.context === 'studio'), () => null);
+    }
+    return done;
+  }
+  const result = (h, t, ...kids) => sheet(el('h2', { textContent: h }), el('p', { textContent: t }), el('div', { className: 'row2' }, ...kids, btn('Close', close, 'btn line')));
+  async function publishAccess(content) {
+    const text = el('p', { role: 'status', textContent: 'Saving…' });
+    busy = true;
+    sheet(el('h2', { textContent: 'One password for everyone' }), text);
+    let good = false;
+    try {
+      const done = await send([{ path: 'studio-access.json', content }], 'Studio: password for everyone', text);
+      good = !!done && done.state === 'success';
+      if (good) {
+        await load(); changed(page);
+        result('It is on', 'In about two minutes, anyone with the password can open the Studio on any device. If you replaced a GitHub code, delete the old one on GitHub now.');
+      } else result('Not saved', done ? `The safety check stopped this. ${done.description}` : 'The check is taking longer than usual. Wait a few minutes, then try again.');
+    } catch (e) { result('Not saved', e.message); }
+    busy = false;
+    return good;
+  }
   async function publish() {
     if (busy) return;
     busy = true;
     const text = el('p', { role: 'status', textContent: 'Sending your changes…' }), title = el('h2', { textContent: 'Publishing' });
     sheet(title, text);
-    const end = (h, t, ...kids) => sheet(el('h2', { textContent: h }), el('p', { textContent: t }), el('div', { className: 'row2' }, ...kids, btn('Close', close, 'btn line')));
     try {
-      const send = [], tree = [], pageEdits = {};
+      const files = [], tree = [], pageEdits = {};
       for (const [p, l] of Object.entries(edits)) pageEdits[p] = Object.entries(l).map(([k, e]) => ({ [k[0] === 't' ? 'text' : 'image']: +k.slice(1), ...e }));
       for (const n of ['settings', ...COLLECTIONS]) if (!same(orig[n], now[n])) tree.push({ path: `content/${n}.json`, content: JSON.stringify(now[n], null, 2) + '\n' });
       if (Object.keys(pageEdits).length) tree.push({ path: 'content/edits.json', content: JSON.stringify(pageEdits, null, 2) + '\n' });
       const all = JSON.stringify([now, pageEdits]);
-      for (const path of Object.keys(uploads)) if (all.includes(path)) send.push(path);
-      for (const [i, path] of send.entries()) {
-        text.textContent = `Uploading file ${i + 1} of ${send.length}…`;
+      for (const path of Object.keys(uploads)) if (all.includes(path)) files.push(path);
+      for (const [i, path] of files.entries()) {
+        text.textContent = `Uploading file ${i + 1} of ${files.length}…`;
         tree.push({ path, sha: (await gh('/git/blobs', { method: 'POST', body: { content: await base64(uploads[path].blob), encoding: 'base64' } })).sha });
       }
       text.textContent = 'Saving…';
-      const parent = await gh('/git/commits/' + base);
-      const t = await gh('/git/trees', { method: 'POST', body: { base_tree: parent.tree.sha, tree: tree.map(x => ({ mode: '100644', type: 'blob', ...x })) } });
-      const c = await gh('/git/commits', { method: 'POST', body: { message: 'Studio: ' + changes().length + ' change(s)', tree: t.sha, parents: [base] } });
-      try { await gh('/git/refs/heads/studio', { method: 'PATCH', body: { sha: c.sha, force: true } }); }
-      catch (e) { if (![404, 422].includes(e.status)) throw e; await gh('/git/refs', { method: 'POST', body: { ref: 'refs/heads/studio', sha: c.sha } }); }
-      text.textContent = 'Checking that everything is safe and works. This takes about a minute…';
-      let done;
-      for (let i = 0; i < 40 && !done; i++) {
-        await wait(6000);
-        done = await gh(`/commits/${c.sha}/status`, { open: true }).then(s => s.statuses.find(x => x.context === 'studio'), () => null);
-      }
-      if (!done) end('Still working', 'The check is taking longer than usual. Your draft is kept. Look at the website in a few minutes before you publish again.');
-      else if (done.state !== 'success') end('Not published', `The safety check stopped this, and the website did not change. ${done.description} Your draft is still here.`);
+      const done = await send(tree, 'Studio: ' + changes().length + ' change(s)', text);
+      if (!done) result('Still working', 'The check is taking longer than usual. Your draft is kept. Look at the website in a few minutes before you publish again.');
+      else if (done.state !== 'success') result('Not published', `The safety check stopped this, and the website did not change. ${done.description} Your draft is still here.`);
       else {
         const seen = page;
         await forget(); await load(); changed(seen); home();
-        end('Published', 'The website shows your changes in one or two minutes.', el('a', { className: 'btn', href: seen === 'index.html' ? '/' : '/' + seen, target: '_blank', rel: 'noopener', textContent: 'Open the page', style: 'text-decoration:none;display:inline-flex;align-items:center' }));
+        result('Published', 'The website shows your changes in one or two minutes.', el('a', { className: 'btn', href: seen === 'index.html' ? '/' : '/' + seen, target: '_blank', rel: 'noopener', textContent: 'Open the page', style: 'text-decoration:none;display:inline-flex;align-items:center' }));
       }
-    } catch (e) { end('Not published', e.message + ' Your draft is still here.'); }
+    } catch (e) { result('Not published', e.message + ' Your draft is still here.'); }
     busy = false;
   }
 
@@ -859,9 +941,11 @@ Use only facts the person gave you or that are already on the site. Never invent
   }
   let idle;
   const awake = () => { clearTimeout(idle); if (token) idle = setTimeout(lock, 30 * 60000); };
-  function lock() { if (busy) return awake(); store.set('studio-key', ''); store.set('studio-ai', ''); location.reload(); }
+  function lock() { if (busy) return awake(); for (const k of ['studio-key', 'studio-ai', 'studio-shared']) store.set(k, ''); location.reload(); }
+  const canUnlock = () => !!(shared || vault.read());
   function gate(setup, message) {
-    $('unlock').hidden = setup; $('signin').hidden = $('how').hidden = !setup; $('back').hidden = !vault.read();
+    $('unlock').hidden = setup; $('signin').hidden = $('how').hidden = !setup; $('back').hidden = !canUnlock(); $('passHelp').hidden = !shared;
+    $('forgot').textContent = shared ? 'I am the owner and have a GitHub code' : 'I forgot it, or I have a new GitHub code';
     $(setup ? 'gateMsg' : 'passMsg').textContent = message || '';
     $(setup ? 'key' : 'pass').focus();
   }
@@ -877,8 +961,10 @@ Use only facts the person gave you or that are already on the site. Never invent
       modeText(); hint(); home(); tab('chat'); awake();
       say('bot', note + 'Hello. What would you like to change on the website?');
       chips(START);
+      const left = Math.ceil((new Date(expires.replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 86400000);
+      if (left < 15) say('bot', `The GitHub code stops working in ${left} day${left === 1 ? '' : 's'}. The owner should make a new one and put it in under Content.`);
       await changed('index.html');
-    } catch (e) { token = ''; store.set('studio-key', ''); gate(!!ready || !vault.read() || e.status === 401, e.message); }
+    } catch (e) { token = ''; store.set('studio-key', ''); gate(!!ready || !canUnlock() || e.status === 401, viaShared && e.status === 401 ? 'The password is right, but the GitHub code behind it has expired. The owner needs to put in a new one below.' : e.message); viaShared = false; store.set('studio-shared', ''); }
     $('signinBtn').disabled = $('unlockBtn').disabled = false;
   }
   $('signin').onsubmit = e => {
@@ -894,7 +980,14 @@ Use only facts the person gave you or that are already on the site. Never invent
   $('unlock').onsubmit = async e => {
     e.preventDefault();
     $('passMsg').textContent = 'Opening…'; $('unlockBtn').disabled = true;
-    try { token = await vault.open($('pass').value); } catch (x) { $('pass').value = ''; $('unlockBtn').disabled = false; return gate(!vault.read(), x.message); }
+    try {
+      const typed = $('pass').value;
+      token = shared ? await vault.unseal(sameWords(typed), shared).catch(() => '') : '';
+      viaShared = !!token;
+      store.set('studio-shared', viaShared ? 'yes' : '');
+      if (!token && !vault.read()) throw Error('That password is not right. Check the spelling of each word.');
+      if (!token) token = await vault.open(typed);
+    } catch (x) { $('pass').value = ''; $('unlockBtn').disabled = false; return gate(!canUnlock(), x.message); }
     open();
   };
   for (const b of document.querySelectorAll('[data-show]')) b.onclick = () => {
@@ -927,6 +1020,5 @@ Use only facts the person gave you or that are already on the site. Never invent
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, awake, { passive: true });
   addEventListener('resize', () => { if (!$('app').hidden) { const s = ['chat', 'content', 'preview'].find(n => $('tab-' + n).getAttribute('aria-selected') === 'true'); tab(small() ? s : s === 'preview' ? 'chat' : s); fit(); } });
   if (small()) $('phone').click();
-  gate(!vault.read());
-  if (token) open();
+  getShared().then(() => { gate(!canUnlock()); if (token) open(); });
 }

@@ -4,6 +4,7 @@
 python3 tools/check.py          check the files in this folder
 python3 tools/check.py --live   check that the live site still matches them
 """
+import json
 import re
 import socket
 import ssl
@@ -27,7 +28,7 @@ YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[\w-]{11}")
 # The Studio is the only page that may talk to GitHub and Claude
 STUDIO = "studio.html"
 STUDIO_CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
-              "font-src 'self'; connect-src https://api.github.com https://api.anthropic.com; frame-src 'self'; base-uri 'none'; form-action 'none'")
+              "font-src 'self'; connect-src 'self' https://api.github.com https://api.anthropic.com; frame-src 'self'; base-uri 'none'; form-action 'none'")
 UPLOADS = {".webp": (b"RIFF", 8), ".jpg": (b"\xff\xd8\xff", 8), ".mp4": (b"ftyp", 41), ".webm": (b"\x1a\x45\xdf\xa3", 41),
            ".pdf": (b"%PDF", 41), ".docx": (b"PK", 41), ".xlsx": (b"PK", 41), ".pptx": (b"PK", 41)}  # first bytes, most MB
 
@@ -86,8 +87,19 @@ def check_uploads():
     return problems
 
 
+def check_access():
+    """The password for everyone: only encrypted numbers, exactly as studio.js writes them, or nothing."""
+    try:
+        v = json.loads((ROOT / "studio-access.json").read_text(encoding="utf-8"))
+        ok = v == {} or (set(v) == {"salt", "iv", "data"} and len(v["salt"]) == 16 and len(v["iv"]) == 12 and 36 <= len(v["data"]) <= 400
+                         and all(type(n) is int and 0 <= n < 256 for part in v.values() for n in part))
+    except (OSError, ValueError, TypeError):
+        ok = False
+    return [] if ok else ["studio-access.json: not a valid password file"]
+
+
 def check_files():
-    problems, pages = check_uploads(), {}
+    problems, pages = check_uploads() + check_access(), {}
     for path in sorted(ROOT.glob("*.html")):
         text = path.read_text(encoding="utf-8")
         if path.name.startswith("google"):
@@ -139,7 +151,7 @@ def fetch(name):
 
 
 def check_live():
-    names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css", "studio.js", "studio.css"]
+    names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css", "studio.js", "studio.css", "studio-access.json", "studio-words.json"]
     with ThreadPoolExecutor(6) as pool:
         problems = [p for p in pool.map(fetch, names) if p]
     with socket.create_connection((HOST, 443), 20) as s, ssl.create_default_context().wrap_socket(s, server_hostname=HOST) as t:
