@@ -4,13 +4,15 @@
 
 Open <https://joshualegacyfoundation.org/studio.html>. Change the site by chat, with forms, or by clicking words and pictures in the preview. Nothing is public until you press **Publish now** and the safety check passes.
 
-1. The first time, press **How do I get a key?** and follow the four steps. The key is your password to the site. Let your browser save it, and never share it.
+1. The first time on each device, press **How do I get a GitHub code?** and follow the four steps. Paste the code and choose your own password. After that you only need the password.
 2. Make your changes. They are a draft on your device until you publish.
 3. Press **Review and publish**.
 
 You can add photos (JPG, PNG), videos (MP4, WebM, up to 40 MB, or a YouTube link) and documents (PDF, Word, Excel, PowerPoint, up to 40 MB). Location data is removed from photos and MP4 videos. It is not removed from documents or WebM videos.
 
-If a key is lost or shared, delete it at <https://github.com/settings/personal-access-tokens> and make a new one.
+To change your password, open **Content**, then **My password**. If you forget it, or the GitHub code expires, press **I forgot it, or I have a new GitHub code**.
+
+If a device is lost, or someone sees the code or password, delete the code at <https://github.com/settings/personal-access-tokens> and make a new one. That locks every device that used it.
 
 ## The GitHub forms
 

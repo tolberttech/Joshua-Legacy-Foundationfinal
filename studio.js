@@ -193,6 +193,40 @@ function start() {
     get: k => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } },
     set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch { /* private window */ } }
   };
+  /* The person's own password. The GitHub code is kept on this device only, encrypted with the password.
+     The password itself is never stored, so nobody can look it up. */
+  const vault = {
+    read() { try { return JSON.parse(localStorage.getItem('studio-vault')); } catch { return null; } },
+    write(v) { try { v ? localStorage.setItem('studio-vault', JSON.stringify(v)) : localStorage.removeItem('studio-vault'); } catch { throw Error('This browser cannot remember the password. Turn off private browsing and try again.'); } },
+    async key(password, salt) {
+      const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    },
+    async lock(password, secret) {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.key(password, salt), new TextEncoder().encode(secret));
+      this.write({ salt: [...salt], iv: [...iv], data: [...new Uint8Array(data)], wrong: 0 });
+    },
+    async open(password) {
+      const v = this.read();
+      try {
+        const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.iv) }, await this.key(password, new Uint8Array(v.salt)), new Uint8Array(v.data));
+        this.write({ ...v, wrong: 0 });
+        return new TextDecoder().decode(out);
+      } catch {
+        v.wrong++;
+        this.write(v.wrong < 10 ? v : null);
+        throw Error(v.wrong < 10 ? `That password is not right. ${10 - v.wrong} ${v.wrong === 9 ? 'try' : 'tries'} left.` : 'Too many wrong tries, so the code was removed from this device. Set it up again with a GitHub code.');
+      }
+    }
+  };
+  function checkPassword(a, b) {
+    const easy = a.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (a.length < 12) throw Error('Use at least 12 characters.');
+    if (new Set(easy).size < 6 || /1234|4321|qwert|password|liberia|joshua|legacy|foundation|tolbert|monrovia/.test(easy)) throw Error('That is too easy to guess. Do not use Liberia, Joshua, Legacy, Tolbert, “password” or 1234. Use three or four words that do not belong together.');
+    if (/github_?pat/.test(easy)) throw Error('Do not use the GitHub code as your password.');
+    if (a !== b) throw Error('The two passwords are not the same.');
+  }
   let token = store.get('studio-key'), aiKey = store.get('studio-ai');
   let base = '', orig = {}, now = {}, edits = {}, uploads = {}, html = {};
   let page = 'index.html', device = 'wide', editing = true, spot = '';
@@ -214,8 +248,8 @@ function start() {
         headers: { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(open ? {} : { Authorization: 'Bearer ' + token }) } });
     } catch { throw Error('GitHub could not be reached. Check your internet connection and try again.'); }
     if (r.ok) return raw ? r.text() : r.status === 204 ? null : r.json();
-    const e = Error(r.status === 401 ? 'GitHub did not accept this key. It may have expired, so make a new one.'
-      : r.status === 403 || r.status === 404 ? 'This key cannot change the website. Make a new one with Contents set to “Read and write” for this repository.'
+    const e = Error(r.status === 401 ? 'GitHub did not accept the code. It may have expired, so make a new one.'
+      : r.status === 403 || r.status === 404 ? 'This GitHub code cannot change the website. Make a new one with Contents set to “Read and write” for this repository.'
       : 'GitHub answered with a problem (' + r.status + '). Try again in a minute.');
     e.status = r.status;
     throw e;
@@ -497,6 +531,7 @@ function start() {
     $('content').replaceChildren(el('h2', { textContent: 'Content' }), el('ul', { className: 'kinds' },
       ...COLLECTIONS.map(t => row(TYPES[t].name, now[t].length ? now[t].length + ' on the site' : 'Nothing yet', () => listScreen(t))),
       row('Contact details and funds', 'Used on every page', detailsForm),
+      row('My password', 'Change it on this device', passwordForm),
       row('Words and pictures on a page', 'Choose a page, then click on it', () => { tab('preview'); $('page').focus(); })));
   }
   function listScreen(type) {
@@ -533,6 +568,14 @@ function start() {
     $('content').replaceChildren(btn('Back', home, 'link'), el('h2', { textContent: 'Contact details and funds' }), el('p', { className: 'help', textContent: 'A change here is made on every page. The SendWave number is locked and is not changed from here.' }),
       el('div', { className: 'fields' }, ...DETAILS.map(([k, label]) => el('div', {}, el('label', { htmlFor: 'd-' + k, textContent: label }), get[k] = el('input', { id: 'd-' + k, type: 'text', value: now.settings[k] })))), msg,
       btn('Save to the draft', () => { try { saveDetails(Object.fromEntries(Object.entries(get).map(([k, n]) => [k, n.value]))); tab('preview', true); msg.textContent = ''; } catch (e) { msg.textContent = e.message; } }));
+  }
+  function passwordForm() {
+    const a = el('input', { id: 'p1', type: 'password', autocomplete: 'new-password' }), b = el('input', { id: 'p2', type: 'password', autocomplete: 'new-password' }), msg = el('p', { className: 'msg', role: 'alert' });
+    $('content').replaceChildren(btn('Back', home, 'link'), el('h2', { textContent: 'My password' }), el('p', { className: 'help', textContent: 'This changes the password on this device only. Use at least 12 characters.' }),
+      el('div', { className: 'fields' }, el('div', {}, el('label', { htmlFor: 'p1', textContent: 'New password' }), a), el('div', {}, el('label', { htmlFor: 'p2', textContent: 'Type it again' }), b)), msg,
+      btn('Change my password', async () => {
+        try { checkPassword(a.value, b.value); msg.textContent = 'Saving…'; await vault.lock(a.value, token); a.value = b.value = ''; msg.textContent = 'Your password is changed.'; } catch (e) { msg.textContent = e.message; }
+      }));
   }
   const pad = n => String(n).padStart(2, '0');
   const day = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -816,22 +859,45 @@ Use only facts the person gave you or that are already on the site. Never invent
   let idle;
   const awake = () => { clearTimeout(idle); if (token) idle = setTimeout(lock, 30 * 60000); };
   function lock() { if (busy) return awake(); store.set('studio-key', ''); store.set('studio-ai', ''); location.reload(); }
-  async function open() {
-    $('gateMsg').textContent = 'Opening…'; $('signinBtn').disabled = true;
+  function gate(setup, message) {
+    $('unlock').hidden = setup; $('signin').hidden = $('how').hidden = !setup; $('back').hidden = !vault.read();
+    $(setup ? 'gateMsg' : 'passMsg').textContent = message || '';
+    $(setup ? 'key' : 'pass').focus();
+  }
+  async function open(ready) {
+    $('gateMsg').textContent = $('passMsg').textContent = 'Opening…'; $('signinBtn').disabled = $('unlockBtn').disabled = true;
     try {
       const repo = await gh('');
-      if (!repo.permissions || !repo.permissions.push) throw Error('This key cannot change the website. Make a new one with Contents set to “Read and write”.');
+      if (!repo.permissions || !repo.permissions.push) throw Error('This GitHub code cannot change the website. Make a new one with Contents set to “Read and write”.');
+      if (ready) await ready();
       const note = await load();
       store.set('studio-key', token);
-      $('gate').hidden = true; $('app').hidden = false; $('key').value = '';
+      $('gate').hidden = true; $('app').hidden = false; for (const n of ['key', 'pass', 'new1', 'new2']) $(n).value = '';
       modeText(); hint(); home(); tab('chat'); awake();
       say('bot', note + 'Hello. What would you like to change on the website?');
       chips(START);
       await changed('index.html');
-    } catch (e) { token = ''; store.set('studio-key', ''); $('gateMsg').textContent = e.message; }
-    $('signinBtn').disabled = false;
+    } catch (e) { token = ''; store.set('studio-key', ''); gate(!!ready || !vault.read() || e.status === 401, e.message); }
+    $('signinBtn').disabled = $('unlockBtn').disabled = false;
   }
-  $('signin').onsubmit = e => { e.preventDefault(); token = $('key').value.trim(); if (/^[\w-]{20,}$/.test(token)) open(); else $('gateMsg').textContent = 'That does not look like a GitHub key.'; };
+  $('signin').onsubmit = e => {
+    e.preventDefault();
+    const code = $('key').value.trim(), password = $('new1').value;
+    try {
+      if (!/^[\w-]{20,}$/.test(code)) throw Error('That does not look like a GitHub code. It starts with github_pat_.');
+      checkPassword(password, $('new2').value);
+    } catch (x) { $('gateMsg').textContent = x.message; return; }
+    token = code;
+    open(() => vault.lock(password, code));
+  };
+  $('unlock').onsubmit = async e => {
+    e.preventDefault();
+    $('passMsg').textContent = 'Opening…'; $('unlockBtn').disabled = true;
+    try { token = await vault.open($('pass').value); } catch (x) { $('pass').value = ''; $('unlockBtn').disabled = false; return gate(!vault.read(), x.message); }
+    open();
+  };
+  $('forgot').onclick = () => gate(true);
+  $('back').onclick = () => gate(false);
   $('page').append(...PAGES.map(([p, n]) => el('option', { value: p, textContent: n })));
   $('page').onchange = () => go($('page').value);
   const press = (on, off) => { $(on).setAttribute('aria-pressed', 'true'); $(off).setAttribute('aria-pressed', 'false'); };
@@ -854,5 +920,6 @@ Use only facts the person gave you or that are already on the site. Never invent
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, awake, { passive: true });
   addEventListener('resize', () => { if (!$('app').hidden) { const s = ['chat', 'content', 'preview'].find(n => $('tab-' + n).getAttribute('aria-selected') === 'true'); tab(matchMedia('(max-width: 860px)').matches ? s : s === 'preview' ? 'chat' : s); fit(); } });
   if (matchMedia('(max-width: 860px)').matches) $('phone').click();
+  gate(!vault.read());
   if (token) open();
 }

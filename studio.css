@@ -27,6 +27,8 @@ label { font-weight: 600; }
 .gate img { width: 11rem; height: auto; margin-bottom: 1.5rem; }
 .gate h1 { font-size: 2.5rem; }
 .gate form { display: grid; gap: .5rem; margin: 1.5rem 0; }
+.gate form .btn { margin-top: .25rem; }
+.gate form label:not(:first-of-type) { margin-top: .75rem; }
 .gate summary { cursor: pointer; font-weight: 600; color: var(--violet); padding-block: .6rem; }
 .gate li { margin-bottom: .5rem; }
 
