@@ -1,6 +1,6 @@
 @font-face { font-family: Figtree; src: url(assets/fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: Bricolage; src: url(assets/fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
-:root { --purple: #280068; --deep: #1A0047; --violet: #5B2A9D; --lilac: #F4F1FA; --line: #DDD5EC; --gold: #D7A74F; --ink: #1D1330; --ink2: #524A66; --red: #A3182B; color-scheme: light; }
+:root { --purple: #280068; --deep: #1A0047; --violet: #5B2A9D; --lilac: #F4F1FA; --line: #DDD5EC; --gold: #D7A74F; --ink: #1D1330; --ink2: #524A66; --red: #A3182B; --z: 1; color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -23,16 +23,36 @@ textarea { resize: vertical; }
 label { font-weight: 600; }
 .msg { color: var(--red); margin: 0; min-height: 1.5em; }
 
-.gate { width: min(30rem, 100% - 2rem); margin: 0 auto; padding: 8vh 0 3rem; }
-.gate img { width: 11rem; height: auto; margin-bottom: 1.5rem; }
-.gate h1 { font-size: 2.5rem; }
-.gate form { display: grid; gap: .5rem; margin: 1.5rem 0; }
-.gate form .btn { margin-top: .25rem; }
-.gate form label:not(:first-of-type) { margin-top: .75rem; }
-.gate summary { cursor: pointer; font-weight: 600; color: var(--violet); padding-block: .6rem; }
+/* Sign-in: a doorway under the logo's double arch, on the riverbank from the site */
+.gate { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100dvh / var(--z)); display: grid; place-items: center; padding: 5.5rem 1.5rem 9rem;
+  background: url(assets/scene/bank-header.svg) 100% 100% / max(100%, 1000px) auto no-repeat, url(assets/scene/stars.svg) 50% 0 / 1200px auto no-repeat, radial-gradient(60rem 26rem at 50% 100%, #B4683F 0, rgba(140, 66, 110, .55) 45%, transparent 75%), linear-gradient(#17003F, #280068 45%, #4A1F92); }
+.door { position: relative; width: min(27rem, 100%); }
+.rings { position: absolute; z-index: -1; top: 0; left: -15%; width: 130%; margin-top: -15%; overflow: visible; }
+.rings circle { fill: none; stroke-width: 11; }
+.panel { background: #fff; border-radius: 13.5rem 13.5rem 28px 28px; padding: 3.75rem 2rem 1.75rem; box-shadow: 0 24px 60px rgba(18, 0, 47, .45); }
+.panel > img { display: block; width: 10.5rem; height: auto; margin: 0 auto 1.25rem; }
+.panel h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; text-align: center; }
+.panel > p { text-align: center; text-wrap: balance; margin: .5rem auto 0; color: var(--ink2); }
+.gate form { display: grid; gap: .5rem; margin: 1.5rem 0 .5rem; }
+.gate form .btn { min-height: 52px; font-size: 1.1rem; }
+.gate form label:not(:first-of-type) { margin-top: .5rem; }
+.gate form p { margin: 0; }
+.gate form .msg:empty { min-height: .5rem; }
+.secret { position: relative; }
+.secret input { min-height: 54px !important; padding-right: 4.75rem !important; }
+.secret button { position: absolute; right: 5px; top: 5px; padding: 0 .85rem; border-radius: 9px; font-weight: 600; color: var(--violet); }
+.secret button:hover { background: var(--lilac); }
+.gate summary { cursor: pointer; font-weight: 600; color: var(--violet); padding-block: .6rem; text-align: center; }
+.gate ol { padding-left: 1.25rem; }
 .gate li { margin-bottom: .5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .rings circle { animation: draw 1.4s cubic-bezier(.3, .7, .2, 1) both; }
+  .rings circle + circle { animation-delay: .15s; }
+  @keyframes draw { from { stroke-dasharray: 0 360; } }
+}
+@media (max-width: 480px) { .gate { padding-top: 4.5rem; } .panel { padding-inline: 1.5rem; } }
 
-#app { height: 100dvh; display: grid; grid-template: "bar bar" auto "tabs view" auto "side view" minmax(0, 1fr) / minmax(340px, 27rem) minmax(0, 1fr); }
+#app { height: calc(100dvh / var(--z)); display: grid; grid-template: "bar bar" auto "tabs view" auto "side view" minmax(0, 1fr) / minmax(340px, 27rem) minmax(0, 1fr); }
 .bar { grid-area: bar; display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; background: var(--purple); color: #fff; }
 .bar b { font: 700 1.3rem Bricolage, sans-serif; }
 .bar img { height: 40px; width: auto; }
@@ -92,7 +112,7 @@ label { font-weight: 600; }
 .stage { flex: 1; overflow: hidden; position: relative; margin: 0 1rem 1rem; }
 .stage iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; box-shadow: 0 2px 14px rgba(26, 0, 71, .18); }
 
-dialog { width: min(36rem, 100% - 1.5rem); max-height: calc(100dvh - 2rem); border: 0; border-radius: 20px; padding: 1.5rem; color: var(--ink); box-shadow: 0 20px 60px rgba(26, 0, 71, .35); }
+dialog { width: min(36rem, 100% - 1.5rem); max-height: calc(100dvh / var(--z) - 2rem); border: 0; border-radius: 20px; padding: 1.5rem; color: var(--ink); box-shadow: 0 20px 60px rgba(26, 0, 71, .35); }
 dialog::backdrop { background: rgba(26, 0, 71, .55); }
 dialog h2 { font-size: 1.6rem; margin-bottom: .5rem; }
 .changes { list-style: none; margin: 1rem 0; padding: 0; }
@@ -101,8 +121,10 @@ dialog h2 { font-size: 1.6rem; margin-bottom: .5rem; }
 .agree { display: flex; gap: .75rem; align-items: flex-start; font-weight: 400; margin-block: 1rem; }
 .agree input { width: 22px; height: 22px; flex: none; margin: .1rem 0 0; accent-color: var(--purple); }
 
-@media (min-width: 861px) { #tab-preview { display: none; } }
-@media (max-width: 860px) {
+@media (min-width: 861px) and (min-aspect-ratio: 3/5) { #tab-preview { display: none; } }
+/* A tall, wide window is a phone with "Desktop site" on: use the phone layout and enlarge it */
+@media (min-width: 861px) and (max-aspect-ratio: 3/5) { :root { --z: 2.2; } body { zoom: 2.2; } }
+@media (max-width: 860px), (max-aspect-ratio: 3/5) {
   #app { grid-template: "bar" auto "side" minmax(0, 1fr) "tabs" auto / minmax(0, 1fr); }
   .view { grid-area: side; }
   .side, .tabs { border-right: 0; }
@@ -115,4 +137,4 @@ dialog h2 { font-size: 1.6rem; margin-bottom: .5rem; }
   .stage { margin: 0 .5rem .5rem; }
   .hint { padding-block: .25rem; }
 }
-@media (max-width: 420px) { #saved { display: none; } .bar img { margin-right: auto; } }
+@media (max-width: 420px), (min-width: 861px) and (max-aspect-ratio: 3/5) { #saved { display: none; } .bar img { margin-right: auto; } }
