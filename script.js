@@ -29,6 +29,42 @@
     });
   }
 
+  /* Header panels on computers ------------------------------------------ */
+  var navBtns = [].slice.call(document.querySelectorAll('.nav-btn'));
+  function openPanel(btn) {
+    navBtns.forEach(function (b) {
+      var on = b === btn;
+      b.setAttribute('aria-expanded', String(on));
+      $(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  navBtns.forEach(function (b) {
+    b.addEventListener('click', function () { openPanel(b.getAttribute('aria-expanded') === 'true' ? null : b); });
+  });
+  if (navBtns.length) {
+    var bar = $('navbar');
+    document.addEventListener('click', function (e) { if (!e.target.closest('.nav-btn, .sub')) openPanel(null); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = navBtns.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+      if (open) { openPanel(null); open.focus(); }
+    });
+    bar.addEventListener('focusout', function (e) { if (e.relatedTarget && !bar.contains(e.relatedTarget)) openPanel(null); });
+    addEventListener('pageshow', function () { openPanel(null); });
+  }
+
+  /* A link such as contact.html?subject=program-info&about=Science fills in the form */
+  var ask = new URLSearchParams(location.search), subject = $('subject'), message = $('message');
+  if (subject && ask.get('subject')) {
+    subject.value = ask.get('subject');
+    if (subject.selectedIndex < 0) subject.selectedIndex = 0;
+    if (message && ask.get('about')) message.value = 'I would like to know more about ' + ask.get('about').slice(0, 80) + '.\n\n';
+  }
+  /* "Become a mentor" and similar links choose that option in the form below them */
+  document.querySelectorAll('a[data-interest]').forEach(function (a) {
+    a.addEventListener('click', function () { var s = $('inv-interest'); if (s) s.value = a.dataset.interest; });
+  });
+
   /* Forms: FormSubmit delivers each message by email -------------------- */
   document.querySelectorAll('.contact-form, .newsletter-form').forEach(function (form) {
     var status = form.querySelector('.form-status');
