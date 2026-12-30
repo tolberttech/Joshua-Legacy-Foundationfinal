@@ -4,7 +4,7 @@ on:
     types: [opened]
   push:
     branches: [main, studio]
-    paths: ["content/**", "assets/uploads/**"]
+    paths: ["content/**", "assets/uploads/**", "studio-access.json"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -45,7 +45,7 @@ jobs:
         run: |
           git diff --raw --no-renames "HEAD...$GITHUB_SHA" > "$RUNNER_TEMP/changes"
           if [ ! -s "$RUNNER_TEMP/changes" ] ||
-             grep -vP '^:\d{6} (100644|000000) \S+ \S+ [AMD]\t(content/[a-z]+\.json|assets/uploads/[a-z0-9-]+\.[a-z0-9]+)$' "$RUNNER_TEMP/changes"; then
+             grep -vP '^:\d{6} (100644|000000) \S+ \S+ [AMD]\t(content/[a-z]+\.json|studio-access\.json|assets/uploads/[a-z0-9-]+\.[a-z0-9]+)$' "$RUNNER_TEMP/changes"; then
             echo "Only content and uploads can be changed from the Studio." > "$RUNNER_TEMP/why"; exit 1
           fi
           git cherry-pick -n "$GITHUB_SHA" || {
