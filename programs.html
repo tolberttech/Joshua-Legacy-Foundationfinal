@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Our programs | The Joshua Legacy Foundation</title>
-  <meta property="og:title" content="Our programs | The Joshua Legacy Foundation">
-  <meta property="og:description" content="Discover TJLF's transformative STEMACH programs — Science, Technology, Engineering, Mathematics, Arts, Culture & Heritage — rooted in Liberian tradition and built for the 21st century.">
+  <title>Programs | The Joshua Legacy Foundation</title>
+  <meta name="description" content="Eight programs that join science, skills and leadership with Liberian culture. See what each one covers and who it is for.">
+  <meta property="og:title" content="Programs | The Joshua Legacy Foundation">
+  <meta property="og:description" content="Eight programs that join science, skills and leadership with Liberian culture. See what each one covers and who it is for.">
   <meta property="og:url" content="https://joshualegacyfoundation.org/programs.html">
   <meta property="og:image" content="https://joshualegacyfoundation.org/assets/brand/share.png">
-  <meta name="description"
-    content="Discover TJLF's transformative STEMACH programs — Science, Technology, Engineering, Mathematics, Arts, Culture & Heritage — rooted in Liberian tradition and built for the 21st century.">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- layout:head -->
   <meta name="theme-color" content="#280068">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
@@ -20,211 +19,17 @@
   <link rel="stylesheet" href="brand.css">
   <script>document.documentElement.classList.add('js')</script>
   <!-- /layout:head -->
-  <style>
-    .stemach-hero {
-      background: linear-gradient(160deg, var(--blue) 0%, var(--red-dark) 100%);
-      padding: 4rem 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stemach-letters {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-bottom: 2rem;
-    }
-
-    .stemach-letter {
-      background: rgba(255, 255, 255, .1);
-      border: 2px solid rgba(255, 255, 255, .2);
-      border-radius: var(--radius);
-      padding: 1rem 1.2rem;
-      text-align: center;
-      min-width: 80px;
-      transition: var(--transition);
-      cursor: default;
-    }
-
-    .stemach-letter:hover {
-      background: var(--gold);
-      border-color: var(--gold);
-      transform: translateY(-4px);
-    }
-
-    .stemach-letter .big-letter {
-      font-family: 'Bricolage Grotesque', sans-serif;
-      font-size: 2.4rem;
-      font-weight: 900;
-      color: var(--gold-light);
-      display: block;
-      line-height: 1;
-    }
-
-    .stemach-letter:hover .big-letter {
-      color: var(--dark);
-    }
-
-    .stemach-letter .letter-word {
-      font-size: 0.65rem;
-      color: rgba(255, 255, 255, .7);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      display: block;
-      margin-top: 0.3rem;
-    }
-
-    .stemach-letter:hover .letter-word {
-      color: var(--dark);
-    }
-
-    .prog-pillar-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 2rem;
-      margin-top: 3rem;
-    }
-
-    .prog-pillar {
-      background: #fff;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border);
-      transition: var(--transition);
-    }
-
-    .prog-pillar:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--shadow-lg);
-      border-color: var(--gold);
-    }
-
-    .prog-pillar-header {
-      background: linear-gradient(135deg, var(--blue), var(--blue-light));
-      padding: 1.8rem;
-      display: flex;
-      align-items: center;
-      gap: 1.2rem;
-    }
-
-    .prog-pillar-icon {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, .15);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      flex-shrink: 0;
-    }
-
-    .prog-pillar-header h3 {
-      color: #fff;
-      font-size: 1.15rem;
-    }
-
-    .prog-pillar-header p {
-      color: rgba(255, 255, 255, .75);
-      font-size: 0.82rem;
-    }
-
-    .prog-pillar-body {
-      padding: 1.8rem;
-    }
-
-    .prog-pillar-body p {
-      font-size: 0.93rem;
-      color: var(--text-muted);
-      line-height: 1.7;
-      margin-bottom: 1rem;
-    }
-
-    .prog-outcomes {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .prog-outcomes li {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      padding-left: 18px;
-      position: relative;
-    }
-
-    .prog-outcomes li::before {
-      content: '✦';
-      position: absolute;
-      left: 0;
-      color: var(--gold);
-      font-size: 0.65rem;
-      top: 5px;
-    }
-
-    .program-model {
-      background: var(--bg-cream);
-      border-radius: var(--radius-lg);
-      padding: 3rem;
-      margin-top: 4rem;
-    }
-
-    .model-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1.5rem;
-      margin-top: 2rem;
-    }
-
-    .model-step {
-      text-align: center;
-      padding: 1.5rem;
-    }
-
-    .step-num {
-      width: 50px;
-      height: 50px;
-      background: var(--red);
-      color: #fff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 1.3rem;
-      font-family: 'Bricolage Grotesque', sans-serif;
-      margin: 0 auto 1rem;
-    }
-
-    .model-step h4 {
-      color: var(--blue);
-      font-size: 0.95rem;
-      margin-bottom: 0.4rem;
-      font-family: 'Figtree', sans-serif;
-      font-weight: 700;
-    }
-
-    .model-step p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-  </style>
 </head>
-
 <body>
-
   <!-- layout:sprite -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 19l-7-7 7-7"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol><symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2H4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h1c0 2.5-1 4.5-3 5"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2h-4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h1c0 2.5-1 4.5-3 5"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.6 18.8A1.5 1.5 0 0 0 5.9 21h12.2a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3M7.5 15h9"/></symbol><symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20V9l8-6 8 6v11M9 20v-6h6v6M10 9h4"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol><symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l5 5 4-7 4 7 5-5-2 11H5L3 7ZM5 21h14"/></symbol><symbol id="i-trending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></symbol><symbol id="i-sunrise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v7M4.9 10.9l1.4 1.4M2 18h2M20 18h2M19.1 10.9l-1.4 1.4M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/></symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.46 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.46 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></symbol><symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3l9-5ZM4 18h16"/></symbol><symbol id="i-weave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2V4ZM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7V4Z"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8ZM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z"/></symbol><symbol id="i-wheat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8M3.5 12.5 5 11l1.5 1.5a3.5 3.5 0 0 1 0 5L5 19l-1.5-1.5a3.5 3.5 0 0 1 0-5ZM7.5 8.5 9 7l1.5 1.5a3.5 3.5 0 0 1 0 5L9 15l-1.5-1.5a3.5 3.5 0 0 1 0-5ZM11.5 4.5 13 3l1.5 1.5a3.5 3.5 0 0 1 0 5L13 11l-1.5-1.5a3.5 3.5 0 0 1 0-5ZM20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></symbol><symbol id="i-handshake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.8 5.8 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></symbol><symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></symbol><symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M6 8h12"/></symbol><symbol id="i-graduation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 3 9 3 12 0v-5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol><symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09ZM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2ZM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10ZM9 22V12h6v10"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></symbol><symbol id="i-vase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v3c-3 2-5 5-5 9a7 7 0 0 0 14 0c0-4-2-7-5-9V2M6 13h12"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></symbol><symbol id="i-bowl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0ZM7 21h10M9 7c0-1 1-1 1-2s-1-1-1-2M13 7c0-1 1-1 1-2s-1-1-1-2"/></symbol><symbol id="i-dna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.67-6 13.33 0 20-6M9 22c1.8-2 2.52-4 2.81-6M15 2c-1.8 2-2.52 4-2.81 6M17 6l-2.5-2.5M14 8l-1-1M7 18l2.5 2.5M3.5 14.5l.5.5M20 9l.5.5M6.5 12.5l1 1M16.5 10.5l1 1M10 16l1.5 1.5"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0L6 7M18 7l-3 7a3 3 0 0 0 6 0l-3-7"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="icon-fill" fill="currentColor" stroke="none" d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6.1 3.5 1.5-6.8-5.2-4.6 6.9-.7L12 2.2Z"/></symbol></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 19l-7-7 7-7"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol><symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2H4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h1c0 2.5-1 4.5-3 5"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.76-2.02-2-2h-4c-1.25 0-2 .75-2 1.97V11c0 1.25.75 2 2 2h1c0 2.5-1 4.5-3 5"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.6 18.8A1.5 1.5 0 0 0 5.9 21h12.2a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3M7.5 15h9"/></symbol><symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20V9l8-6 8 6v11M9 20v-6h6v6M10 9h4"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol><symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l5 5 4-7 4 7 5-5-2 11H5L3 7ZM5 21h14"/></symbol><symbol id="i-trending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></symbol><symbol id="i-sunrise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v7M4.9 10.9l1.4 1.4M2 18h2M20 18h2M19.1 10.9l-1.4 1.4M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/></symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.46 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.46 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></symbol><symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3l9-5ZM4 18h16"/></symbol><symbol id="i-weave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2V4ZM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7V4Z"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8ZM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z"/></symbol><symbol id="i-wheat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8M3.5 12.5 5 11l1.5 1.5a3.5 3.5 0 0 1 0 5L5 19l-1.5-1.5a3.5 3.5 0 0 1 0-5ZM7.5 8.5 9 7l1.5 1.5a3.5 3.5 0 0 1 0 5L9 15l-1.5-1.5a3.5 3.5 0 0 1 0-5ZM11.5 4.5 13 3l1.5 1.5a3.5 3.5 0 0 1 0 5L13 11l-1.5-1.5a3.5 3.5 0 0 1 0-5ZM20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></symbol><symbol id="i-handshake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.8 5.8 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></symbol><symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></symbol><symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M6 8h12"/></symbol><symbol id="i-graduation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 3 9 3 12 0v-5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol><symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09ZM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2ZM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10ZM9 22V12h6v10"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></symbol><symbol id="i-vase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v3c-3 2-5 5-5 9a7 7 0 0 0 14 0c0-4-2-7-5-9V2M6 13h12"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></symbol><symbol id="i-bowl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 9 0 0 1-18 0ZM7 21h10M9 7c0-1 1-1 1-2s-1-1-1-2M13 7c0-1 1-1 1-2s-1-1-1-2"/></symbol><symbol id="i-dna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.67-6 13.33 0 20-6M9 22c1.8-2 2.52-4 2.81-6M15 2c-1.8 2-2.52 4-2.81 6M17 6l-2.5-2.5M14 8l-1-1M7 18l2.5 2.5M3.5 14.5l.5.5M20 9l.5.5M6.5 12.5l1 1M16.5 10.5l1 1M10 16l1.5 1.5"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0L6 7M18 7l-3 7a3 3 0 0 0 6 0l-3-7"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="icon-fill" fill="currentColor" stroke="none" d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6.1 3.5 1.5-6.8-5.2-4.6 6.9-.7L12 2.2Z"/></symbol></svg>
   <!-- /layout:sprite -->
   <!-- layout:header -->
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="navbar">
     <div class="wrap">
       <a class="brand" href="index.html"><img src="assets/brand/logo.svg" alt="The Joshua Legacy Foundation, home" width="594" height="263"></a>
-      <nav class="site-nav" aria-label="Primary"><ul><li><a href="about.html">About</a></li><li><a href="stemach.html">STEMACH</a></li><li><a href="culture.html">Culture</a></li><li><a href="community.html">Community</a></li><li><a href="projects.html" aria-current="page">Projects</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="news.html">News</a></li></ul></nav>
+      <nav class="site-nav" aria-label="Primary"><ul><li><button class="nav-btn" type="button" aria-expanded="false" aria-controls="sub-about">About<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button><div class="sub" id="sub-about" hidden><div class="sub-in"><div class="sub-lead"><h2>The foundation</h2><p>Leading communities from wilderness to promise.</p><a class="text-link" href="about.html">About us<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div><div><ul><li><a href="about.html"><b>About us</b><span>Our story, values and approach</span></a></li><li><a href="corporate-profile.html"><b>Corporate profile</b><span>Who we are, in one place</span></a></li><li><a href="team.html"><b>Our team</b><span>The people who lead and advise us</span></a></li></ul></div><div><ul><li><a href="goals.html"><b>Our goals</b><span>The roadmap to 2035</span></a></li><li><a href="impact.html"><b>Our impact</b><span>What we plan to change</span></a></li><li><a href="stories.html"><b>Youth pathways</b><span>From struggle to leadership</span></a></li></ul></div></div></div></li><li><button class="nav-btn here" type="button" aria-expanded="false" aria-controls="sub-programs">Programs<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button><div class="sub" id="sub-programs" hidden><div class="sub-in"><div class="sub-lead"><h2>Programs</h2><p>Science, skills and leadership, rooted in Liberian culture.</p><a class="text-link" href="programs.html">See all programs<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div><div><h3>Main programs</h3><ul><li><a href="stemach.html"><b>STEMACH</b></a></li><li><a href="heritage.html"><b>Heritage Community Development</b></a></li><li><a href="culture.html"><b>Culture &amp; Heritage</b></a></li><li><a href="community.html"><b>Community Transformation</b></a></li></ul></div><div class="wide"><h3>Program areas</h3><ul><li><a href="program-science.html"><b>Science &amp; Environment</b></a></li><li><a href="program-technology.html"><b>Technology &amp; Digital Literacy</b></a></li><li><a href="program-engineering.html"><b>Engineering &amp; Innovation</b></a></li><li><a href="program-leadership.html"><b>Leadership &amp; Civic Education</b></a></li><li><a href="program-arts.html"><b>Arts, Culture &amp; Heritage</b></a></li><li><a href="program-life-skills.html"><b>Life Skills &amp; Entrepreneurship</b></a></li><li><a href="program-health.html"><b>Healthcare &amp; Community Wellness</b></a></li><li><a href="program-moral-formation.html"><b>Spiritual &amp; Moral Formation</b></a></li></ul></div></div></div></li><li><button class="nav-btn" type="button" aria-expanded="false" aria-controls="sub-projects">Projects<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button><div class="sub" id="sub-projects" hidden><div class="sub-in"><div class="sub-lead"><h2>Projects</h2><p>What we are working to build across Liberia.</p><a class="text-link" href="projects.html">See all projects<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div><div><ul><li><a href="education-city.html"><b>Education City</b><span>A proposed 5,000-acre campus</span></a></li><li><a href="scholarship-fund.html"><b>Scholarship Fund</b><span>Goal: USD 200 million</span></a></li><li><a href="incubation-fund.html"><b>Business Incubation Fund</b><span>Goal: USD 350 million</span></a></li></ul></div><div><ul><li><a href="smart-growth.html"><b>Smart Growth Communities</b><span>Infrastructure and enterprise together</span></a></li><li><a href="performing-arts.html"><b>Performing Arts Network</b><span>Kendejah and Liberian performers</span></a></li><li><a href="identity-project.html"><b>Liberia Identity Project</b><span>Culture, art, heritage and history</span></a></li></ul></div></div></div></li><li><a href="get-involved.html">Get involved</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="news.html">News</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
       <a class="btn btn-primary btn-donate" href="support.html">Support us</a>
       <button class="menu-btn" id="menuToggleBtn" type="button" aria-expanded="false" aria-controls="navDrawer"><span class="bars" aria-hidden="true"></span>Menu</button>
     </div>
@@ -234,432 +39,27 @@
       <a class="brand" href="index.html"><img src="assets/brand/logo-reversed.svg" alt="The Joshua Legacy Foundation, home" width="594" height="263"></a>
       <button class="menu-close" id="drawerCloseBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Close</button>
     </div>
-    <nav class="wrap menu-groups" aria-label="All pages"><div><h2>Foundation</h2><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About us</a></li><li><a href="team.html">Our team</a></li><li><a href="corporate-profile.html">Corporate profile</a></li><li><a href="goals.html">Our goals</a></li><li><a href="impact.html">Impact</a></li></ul></div><div><h2>Our work</h2><ul><li><a href="stemach.html">STEMACH</a></li><li><a href="heritage.html">Heritage Community Development</a></li><li><a href="culture.html">Culture &amp; Heritage</a></li><li><a href="community.html">Community Transformation</a></li><li><a href="projects.html">Projects</a></li><li><a href="flagship.html">Flagship Initiatives</a></li><li><a href="programs.html" aria-current="page">Programs</a></li><li><a href="identity-project.html">Identity Project</a></li></ul></div><div><h2>Take part</h2><ul><li><a href="get-involved.html">Get involved</a></li><li><a href="support.html">Support us</a></li><li><a href="news.html">News &amp; Events</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="stories.html">Youth pathways</a></li><li><a href="contact.html">Contact us</a></li></ul></div></nav>
+    <nav class="wrap menu-groups" aria-label="All pages"><div><h2>Foundation</h2><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About us</a></li><li><a href="corporate-profile.html">Corporate profile</a></li><li><a href="team.html">Our team</a></li><li><a href="goals.html">Our goals</a></li><li><a href="impact.html">Our impact</a></li><li><a href="stories.html">Youth pathways</a></li></ul></div><div><h2>Programs</h2><ul><li><a href="programs.html" aria-current="page">All programs</a></li><li><a href="stemach.html">STEMACH</a></li><li><a href="heritage.html">Heritage Community Development</a></li><li><a href="culture.html">Culture &amp; Heritage</a></li><li><a href="community.html">Community Transformation</a></li></ul></div><div><h2>Projects</h2><ul><li><a href="projects.html">All projects</a></li><li><a href="education-city.html">Education City</a></li><li><a href="scholarship-fund.html">Scholarship Fund</a></li><li><a href="incubation-fund.html">Business Incubation Fund</a></li><li><a href="smart-growth.html">Smart Growth Communities</a></li><li><a href="performing-arts.html">Performing Arts Network</a></li><li><a href="identity-project.html">Liberia Identity Project</a></li></ul></div><div><h2>Take part</h2><ul><li><a href="get-involved.html">Get involved</a></li><li><a href="support.html">Support us</a></li><li><a href="news.html">News &amp; events</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="contact.html">Contact us</a></li></ul></div></nav>
     <div class="wrap menu-foot"><a href="mailto:info@joshualegacyfoundation.org">info@joshualegacyfoundation.org</a><a href="tel:+231880751751">+231 880 751 751</a><a href="tel:+231772257667">+231 772 257 667</a><span>Bentolcity, Liberia</span></div>
   </div>
   <!-- /layout:header -->
   <main id="main">
+<section class="page-header has-photo"><div class="wrap"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Programs</span></nav><h1>Programs</h1><p>Science, skills and leadership for young Liberians, rooted in their own culture.</p></div><div class="head-arch"><svg viewBox="0 0 520 660" aria-hidden="true"><circle cx="260" cy="318" r="252" pathLength="360" stroke="#D7A74F" stroke-dasharray="248 360" transform="rotate(146 260 318)"/><circle cx="260" cy="318" r="211" pathLength="360" stroke="#C7B40E" stroke-dasharray="260 360" transform="rotate(140 260 318)"/></svg><img src="assets/photos/classroom-robotics.webp" alt="" width="1130" height="708" style="object-position:42% 50%" fetchpriority="high"></div></section>
+<section class="band "><div class="wrap"><div class="split top"><h2 class="h-xl">Whole people, not just skilled ones</h2><div class="prose"><p class="lead">Technical training matters, but a leader also needs identity, character and purpose.</p><p>That is why every program joins practical learning with Liberian culture. We want graduates who can find work, create work for others, keep traditions alive and solve problems in their own communities.</p></div></div></div></section>
+<section class="band tint" id="program-pillars"><div class="wrap"><div class="section-top"><h2 class="h-xl">Eight program areas</h2><p>Choose one to see what it covers and who it is for.</p></div><ul class="areas"><li><a href="program-science.html"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg><h3>Science &amp; Environment</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Science that solves problems close to home, from clean water to healthy soil.</p></a></li><li><a href="program-technology.html"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg><h3>Technology &amp; Digital Literacy</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>From first computer skills to coding, apps and online business.</p></a></li><li><a href="program-engineering.html"><svg class="icon" aria-hidden="true"><use href="#i-build"/></svg><h3>Engineering &amp; Innovation</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Training young people to design, build and repair what their communities depend on.</p></a></li><li><a href="program-leadership.html"><svg class="icon" aria-hidden="true"><use href="#i-crown"/></svg><h3>Leadership &amp; Civic Education</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Preparing community, business and national leaders who serve.</p></a></li><li><a href="program-arts.html"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg><h3>Arts, Culture &amp; Heritage</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Music, dance, craft and story, treated as identity and as livelihood.</p></a></li><li><a href="program-life-skills.html"><svg class="icon" aria-hidden="true"><use href="#i-trending"/></svg><h3>Life Skills &amp; Entrepreneurship</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Practical skills for work, money and relationships, and the confidence to start a business.</p></a></li><li><a href="program-health.html"><svg class="icon" aria-hidden="true"><use href="#i-heart-pulse"/></svg><h3>Healthcare &amp; Community Wellness</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Helping families and communities prevent illness and stay well.</p></a></li><li><a href="program-moral-formation.html"><svg class="icon" aria-hidden="true"><use href="#i-sunrise"/></svg><h3>Spiritual &amp; Moral Formation</h3><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><p>Character, faith and purpose, so that skills are used well.</p></a></li></ul></div></section>
+<section class="band on-purple" id="stemach-intro"><div class="wrap"><div class="split top" style="margin-bottom:3rem"><h2 class="h-xl">STEMACH is the framework behind them</h2><div class="prose"><p>&ldquo;Our ancestors did not separate science from culture, nor mathematics from music. STEMACH restores this wholeness.&rdquo;</p><p><strong>Winston A. Tolbert</strong>, Founder &amp; Executive Director</p><a class="text-link" href="stemach.html">Discover STEMACH<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div><ul class="letters"><li><b>S</b>Science</li><li><b>T</b>Technology</li><li><b>E</b>Engineering</li><li><b>M</b>Mathematics</li><li><b>A</b>Arts</li><li><b>C</b>Culture</li><li><b>H</b>Heritage</li></ul></div></section>
+<section class="band " id="delivery-model"><div class="wrap"><div class="section-top"><h2 class="h-xl">How a young person moves through</h2></div><ol class="steps"><li><h3>Find</h3><p>Field teams identify young people who need support.</p></li><li><h3>Understand</h3><p>We look at learning needs, family, culture and hopes.</p></li><li><h3>Plan</h3><p>Each person gets a plan that combines skills and identity.</p></li><li><h3>Practice</h3><p>They solve real problems, start businesses and help their peers.</p></li><li><h3>Grow</h3><p>Mentors, alumni and community leaders stay alongside them.</p></li></ol></div></section>
+<section class="band tint"><div class="wrap"><div class="split top"><div class="prose"><h2 class="h-xl">For all 15 counties</h2><p>We aim to bring these programs to every county in Liberia.</p></div><ul class="chips"><li>Bomi</li><li>Bong</li><li>Gbarpolu</li><li>Grand Bassa</li><li>Grand Cape Mount</li><li>Grand Gedeh</li><li>Grand Kru</li><li>Lofa</li><li>Margibi</li><li>Maryland</li><li>Montserrado</li><li>Nimba</li><li>River Cess</li><li>River Gee</li><li>Sinoe</li></ul></div></div></section>
+<section class="band "><div class="wrap"><div class="section-top"><h2 class="h-xl">More of our work</h2></div><div class="paths"><a href="heritage.html"><h3>Heritage Community Development</h3><p>Festivals, oral history, traditional skills and heritage centers.</p><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="community.html"><h3>Community Transformation</h3><p>Health, social support and grassroots leadership.</p><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="projects.html"><h3>Our projects</h3><p>The long-term projects we are working to build.</p><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a href="support.html"><h3>Support our two funds</h3><p>USD 200 million for scholarships and USD 350 million for new businesses.</p><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div></div></section>
 
-  <!-- PAGE HEADER -->
-  <section class="page-header has-photo programs-header">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="index.html">Home</a>
-        <span>›</span>
-        <span>Our Programs</span>
-      </nav>
-      <h1>Strategic Programmatic Mandate</h1>
-      <p>"Give a young person their culture, and they will find their courage. Give them skills, and they will transform
-        their community." — TJLF Guiding Principle</p>
-    </div>
-  <div class="head-arch"><svg viewBox="0 0 520 660" aria-hidden="true"><circle cx="260" cy="318" r="252" pathLength="360" stroke="#D7A74F" stroke-dasharray="248 360" transform="rotate(146 260 318)"/><circle cx="260" cy="318" r="211" pathLength="360" stroke="#C7B40E" stroke-dasharray="260 360" transform="rotate(140 260 318)"/></svg><img src="assets/photos/classroom-robotics.webp" alt="" width="1130" height="708" style="object-position:42% 50%" fetchpriority="high"></div></section>
-<!-- brand:intro -->
-<section class="band "><div class="wrap"><div class="split top"><div class="prose"><h2 class="h-xl">Programs and projects</h2><p class="lead">Our ongoing and upcoming initiatives, from the classroom to the wider community.</p></div><dl class="defs"><div><dt><a href="stemach.html">STEMACH Enlightenment Education</a></dt><dd>Science, technology, engineering and mathematics with art, culture and heritage.</dd></div><div><dt><a href="heritage.html">Heritage Community Development</a></dt><dd>Festivals, oral history, traditional skills and heritage centers.</dd></div><div><dt><a href="culture.html">Culture &amp; Heritage</a></dt><dd>Cultural education and the Kendejah Performing Arts Institution.</dd></div><div><dt><a href="community.html">Community Transformation</a></dt><dd>Health outreach, social welfare and leadership training.</dd></div><div><dt><a href="flagship.html">Flagship Initiatives</a></dt><dd>Education City, the Scholarship Fund and more.</dd></div></dl></div></div></section>
-<!-- /brand:intro -->
-
-  <!-- STEMACH HERO -->
-  <section class="stemach-hero fade-in" id="stemach-intro">
-    <div class="container">
-      <div class="text-center" style="margin-bottom:2rem;">
-        <span class="section-label" style="color:var(--gold-light); justify-content:center;">Institutional Blueprint</span>
-        <h2 class="section-title light">The STEMACH Framework</h2>
-        <p class="section-desc light" style="margin:0 auto 2.5rem;">A holistic youth development architecture — combining technical mastery with deep cultural identity. Purpose-built for Liberia, a country that lost its identity. Strategically designed for impact.</p>
-      </div>
-      <div class="stemach-letters">
-        <div class="stemach-letter">
-          <span class="big-letter">S</span>
-          <span class="letter-word">Science</span>
-        </div>
-        <div class="stemach-letter">
-          <span class="big-letter">T</span>
-          <span class="letter-word">Technology</span>
-        </div>
-        <div class="stemach-letter">
-          <span class="big-letter">E</span>
-          <span class="letter-word">Engineering</span>
-        </div>
-        <div class="stemach-letter">
-          <span class="big-letter">M</span>
-          <span class="letter-word">Mathematics</span>
-        </div>
-        <div class="stemach-letter">
-          <span class="big-letter">A</span>
-          <span class="letter-word">Arts</span>
-        </div>
-        <div class="stemach-letter">
-          <span class="big-letter">C</span>
-          <span class="letter-word">Culture</span>
-        </div>
-        <div class="stemach-letter">
-          <span class="big-letter">H</span>
-          <span class="letter-word">Heritage</span>
-        </div>
-      </div>
-      <div class="culture-proverb" style="max-width:700px; margin:0 auto;">
-        <p>"Our ancestors did not separate science from culture, nor mathematics from music. STEMACH restores this wholeness to create the quality future leaders Liberia needs."</p>
-        <span>— Winston A. Tolbert, Executive Director, TJLF</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY STEMACH? -->
-  <section class="about-section fade-in" id="why-stemach">
-    <div class="container">
-      <div class="intro-grid">
-        <div>
-          <span class="section-label">Strategic Rationale</span>
-          <h2 class="section-title">Cultivating the Whole Leader</h2>
-          <p>
-            Conventional education models focus solely on technical proficiency. However, the Joshua Legacy Foundation recognizes that a leader without cultural identity and moral foundation lacks the "inner compass" required for national restoration.
-          </p>
-          <p>
-            The integration of Arts, Culture, and Heritage into the STEM framework transforms the learning process from a simple transfer of skills into a profound character-building experience. Our students are mandated to leave with more than just coding or engineering expertise — they graduate with a clear understanding of their role in Liberia's future.
-          </p>
-          <p>
-            The STEMACH model is purpose-built to ensure that graduates don't just find employment; they create opportunities, preserve tribal traditions, and drive community innovation across the 15 counties.
-          </p>
-          <div class="intro-values" style="margin-top:1.5rem;">
-            <div class="intro-value">
-              <div class="icon"><svg class="icon" aria-hidden="true"><use href="#i-lightbulb"/></svg></div>
-              <div>
-                <h4>Whole-Person Development</h4>
-                <p>Mind, skill, spirit and cultural identity all cultivated together</p>
-              </div>
-            </div>
-            <div class="intro-value">
-              <div class="icon"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></div>
-              <div>
-                <h4>Culturally Anchored</h4>
-                <p>Every technical lesson is connected to ancestral wisdom and Liberian context</p>
-              </div>
-            </div>
-            <div class="intro-value">
-              <div class="icon"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></div>
-              <div>
-                <h4>Community Impact</h4>
-                <p>Skills are applied to solve real Liberian challenges, not abstract problems</p>
-              </div>
-            </div>
-            <div class="intro-value">
-              <div class="icon"><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg></div>
-              <div>
-                <h4>Future Ready</h4>
-                <p>Preparing youth for the 21st-century global economy while remaining rooted in home</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
-          <img src="assets/photos/one-day.webp"
-            alt="Painting of a boy in torn clothes who sees himself in a mirror as a graduate in a suit"
-            style="border-radius:var(--radius-lg); box-shadow:var(--shadow-xl); width:100%; height:500px; object-fit:cover;" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROGRAM PILLARS -->
-  <section class="about-section alt-bg" id="program-pillars">
-    <div class="container">
-      <div class="text-center">
-        <span class="section-label">The Eight Program Pillars</span>
-        <h2 class="section-title">A Complete Architecture<br>for Human Transformation</h2>
-        <p class="section-desc">Each programme pillar is designed to develop a specific dimension of young Liberians —
-          creating leaders who are technically brilliant, culturally proud, spiritually grounded, and socially
-          responsible.</p>
-      </div>
-      <div class="prog-pillar-grid">
-
-        <div class="prog-pillar fade-in" id="prog-science">
-          <div class="prog-pillar-header">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></div>
-            <div>
-              <h3>Science & Environment</h3>
-              <p>STEMACH Core · Ages 12–25</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>Hands-on science education focused on solving Liberian community challenges — clean water, disease
-              prevention, sustainable agriculture, and environmental conservation. We teach young Liberians that science
-              is not foreign — their ancestors were scientists who read stars, predicted rains, and cultivated
-              rainforests sustainably for centuries.</p>
-            <ul class="prog-outcomes">
-              <li>Clean water testing and filtration projects</li>
-              <li>Sustainable agricultural science (soil, seeds, climate)</li>
-              <li>Health science and disease prevention</li>
-              <li>Traditional ecological knowledge integration</li>
-              <li>Community science fair competitions</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-technology">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--red-dark),var(--red));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></div>
-            <div>
-              <h3>Technology & Digital Literacy</h3>
-              <p>STEMACH Core · Ages 10–30</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>From basic computing to coding, app development, and digital entrepreneurship — we equip Liberian youth
-              with the technology skills for the 21st-century economy. Our technology training is always paired with
-              cultural purpose: youth use technology to archive oral traditions, build Liberian apps, and connect the
-              diaspora to home.</p>
-            <ul class="prog-outcomes">
-              <li>Computer literacy and digital skills for all ages</li>
-              <li>Coding, app and website development</li>
-              <li>Using technology to archive cultural heritage (Vai script, oral history)</li>
-              <li>Digital entrepreneurship and e-commerce</li>
-              <li>Online safety and digital citizenship</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-engineering">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--green),var(--earth));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-build"/></svg></div>
-            <div>
-              <h3>Engineering & Innovation</h3>
-              <p>STEMACH Core · Ages 14–28</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>African-centred engineering education that trains youth to design, build, and implement solutions for
-              real Liberian infrastructure challenges — solar power, sanitation, water systems, bridges, and community
-              construction. We believe every village should have a local engineer.</p>
-            <ul class="prog-outcomes">
-              <li>Solar energy system design and installation</li>
-              <li>Water pump and sanitation engineering</li>
-              <li>Low-cost community construction methods</li>
-              <li>Innovation challenges with real community applications</li>
-              <li>Mentorship from Liberian engineers in the diaspora</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-leadership">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--gold),var(--earth));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-crown"/></svg></div>
-            <div>
-              <h3>Leadership & Civic Education</h3>
-              <p>Core Programme · Ages 14–30</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>Developing the next generation of Liberian political, community, and business leaders — rooted in the
-              servant leadership tradition of our elders. Youth study both modern governance and the traditional
-              leadership structures of Liberian tribal councils, the Poro society, and elder mediation practices.</p>
-            <ul class="prog-outcomes">
-              <li>Public speaking, debate, and advocacy training</li>
-              <li>Traditional and modern Liberian governance studies</li>
-              <li>Community project leadership practicals</li>
-              <li>Youth parliament and civic engagement</li>
-              <li>Conflict resolution using traditional mediation methods</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-arts">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--brown),var(--clay));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></div>
-            <div>
-              <h3>Arts, Culture & Heritage</h3>
-              <p>Art, Culture & Heritage · Cultural Core · All Ages</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>The artistic and cultural heartbeat of STEMACH. Youth learn traditional Liberian music, dance, visual
-              arts, drama, storytelling, textile arts, and heritage preservation alongside modern creative arts. Culture
-              is treated not as entertainment, but as identity, economic opportunity, and national pride.</p>
-            <ul class="prog-outcomes">
-              <li>Traditional Liberian drumming, dance, and music</li>
-              <li>Oral storytelling, griot training, and history preservation</li>
-              <li>Traditional crafts: weaving, pottery, leatherwork, sculpture</li>
-              <li>Theatre, spoken word, and cultural performance</li>
-              <li>Cultural entrepreneurship and heritage tourism</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-lifecom">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--blue),var(--green));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-trending"/></svg></div>
-            <div>
-              <h3>Life Skills & Entrepreneurship</h3>
-              <p>Empowerment Core · Ages 12–35</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>Over 500 practical life skills — from financial literacy, business planning, and vocational training to
-              communication, emotional intelligence, and conflict resolution. Grounded in Liberian values of community
-              enterprise. Youth are empowered to not just learn skills — they apply them to launch real businesses that serve their
-              communities.</p>
-            <ul class="prog-outcomes">
-              <li>Financial literacy and savings culture (community banking)</li>
-              <li>Business planning, marketing, and enterprise launch</li>
-              <li>Vocational training: tailoring, construction, agriculture, tech repair</li>
-              <li>Emotional intelligence and interpersonal skills</li>
-              <li>Cooperative enterprise development (modern Kuu model)</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-health">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--red),var(--brown));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart-pulse"/></svg></div>
-            <div>
-              <h3>Healthcare & Community Wellness</h3>
-              <p>Community Core · All Ages</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>Preventive healthcare education, maternal health, nutrition, mental health awareness, and community
-              wellness practices — integrating both modern healthcare and Liberian traditional medicine knowledge (where
-              evidence-based). Because a healthy Liberia starts with healthy youth and healthy communities.</p>
-            <ul class="prog-outcomes">
-              <li>Preventive health and basic first aid training</li>
-              <li>Maternal and child health education</li>
-              <li>Nutrition and food security knowledge</li>
-              <li>Mental health awareness and peer support</li>
-              <li>Traditional and modern wellness integration</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="prog-pillar fade-in" id="prog-spiritual">
-          <div class="prog-pillar-header" style="background:linear-gradient(135deg,var(--blue-light),var(--blue));">
-            <div class="prog-pillar-icon"><svg class="icon" aria-hidden="true"><use href="#i-sunrise"/></svg></div>
-            <div>
-              <h3>Spiritual & Moral Formation</h3>
-              <p>Foundation Core · All Ages</p>
-            </div>
-          </div>
-          <div class="prog-pillar-body">
-            <p>Character formation rooted in faith, purpose, and a sense of divine calling. Liberia's cultural identity
-              is deeply spiritual — from the prayer practices of Christian and Muslim communities to the sacred wisdom
-              of tribal ceremonial life. We nurture the inner person so that outer skills have a moral engine.</p>
-            <ul class="prog-outcomes">
-              <li>Character education: integrity, courage, compassion, accountability</li>
-              <li>Purpose discovery and personal mission development</li>
-              <li>Interfaith dialogue and mutual respect</li>
-              <li>Scripture study, prayer, and faith-based mentorship</li>
-              <li>Traditional moral philosophy and communal ethics</li>
-            </ul>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- DELIVERY MODEL -->
-  <section class="about-section fade-in" id="delivery-model">
-    <div class="container">
-      <div class="program-model">
-        <div class="text-center">
-          <span class="section-label">Strategic Deployment</span>
-          <h2 class="section-title">The Delivery Blueprint</h2>
-          <p class="section-desc" style="margin:0 auto 0.5rem;">TJLF's mandate is executed through a multi-channel deployment strategy — ensuring that our interventions reach youth across the national landscape.</p>
-        </div>
-        <div class="model-grid">
-          <div class="model-step">
-            <div class="step-num">1</div>
-            <h4>Active Enrollment</h4>
-            <p>Our mobile field teams identify and enroll vulnerable youth across the 15 counties through structured assessment.</p>
-          </div>
-          <div class="model-step">
-            <div class="step-num">2</div>
-            <h4>Enrollment & Assessment</h4>
-            <p>Each youth is assessed holistically — academic needs, cultural background, family context, and personal
-              aspirations.</p>
-          </div>
-          <div class="model-step">
-            <div class="step-num">3</div>
-            <h4>Tailored Programme</h4>
-            <p>Individualised development plans combining relevant STEMACH pillars with cultural identity restoration
-              work.</p>
-          </div>
-          <div class="model-step">
-            <div class="step-num">4</div>
-            <h4>Community Placement</h4>
-            <p>Youth apply their skills locally — solving real community challenges, launching enterprises, and
-              mentoring peers.</p>
-          </div>
-          <div class="model-step">
-            <div class="step-num">5</div>
-            <h4>Long-Term Mentorship</h4>
-            <p>Ongoing relationship with TJLF mentors, alumni networks, and community leaders for sustained growth.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- GEOGRAPHIC COVERAGE -->
-      <div style="margin-top:4rem;">
-        <div class="text-center">
-          <span class="section-label">Where We Work</span>
-          <h2 class="section-title">All 15 Counties. One Mission.</h2>
-          <p class="section-desc" style="margin:0 auto 1.5rem;">TJLF operates across the full length and breadth of
-            Liberia — from the Montserrado capital region to the remotest corners of Maryland, Grand Gedeh, and Lofa.
-          </p>
-        </div>
-        <ul class="coverage-list">
-          <li>Montserrado</li>
-          <li>Bong</li>
-          <li>Nimba</li>
-          <li>Grand Bassa</li>
-          <li>Margibi</li>
-          <li>Lofa</li>
-          <li>Bomi</li>
-          <li>Grand Kru</li>
-          <li>Grand Cape Mount</li>
-          <li>Maryland</li>
-          <li>Gbarpolu</li>
-          <li>Sinoe</li>
-          <li>River Gee</li>
-          <li>Grand Gedeh</li>
-          <li>River Cess</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROVERBS STRIP -->
-  <section class="culture-section" id="program-proverb" style="padding:3rem 0;">
-    <div class="container" style="text-align:center; max-width:800px;">
-      <p
-        style="font-family:'Bricolage Grotesque', sans-serif; font-style:italic; font-size:1.6rem; color:#fff; line-height:1.6; margin-bottom:1rem;">
-        "Knowledge is like a garden: if it is not cultivated, it cannot be harvested."
-      </p>
-      <p
-        style="color:var(--gold-light); font-size:0.85rem; text-transform:uppercase; letter-spacing:1.5px; font-weight:700;">
-        — West African Proverb · The Root of Every STEMACH Programme</p>
-    </div>
-  </section>
-
-  <!-- PROGRAMME CTA -->
-  <section class="cta-section" id="programs-cta">
-    <div class="container" style="text-align:center;">
-      <span class="section-label" style="color:var(--gold-light); justify-content:center;">Fund the Future</span>
-      <h2 class="section-title light" style="font-size:2.5rem;">Help us build two lasting funds</h2>
-      <p class="section-desc light" style="margin:1rem auto 2.5rem;">We are raising USD 200 million for scholarships and USD 350 million to help graduates start and grow businesses.</p>
-      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-        <a href="support.html" class="btn btn-gold" id="programs-cta-donate">Support our two funds →</a>
-        <a href="get-involved.html" class="btn btn-secondary" id="programs-cta-involve">Get Involved →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       FOOTER
-  ============================================================ --> </main>
+  </main>
   <!-- layout:footer -->
   <footer class="site-footer">
     <div class="wrap">
       <div class="foot-top">
         <div class="foot-brand">
           <img src="assets/brand/logo-reversed.svg" alt="The Joshua Legacy Foundation" width="594" height="263" loading="lazy">
-          <p>Leading communities from wilderness to promise, function and wholesomeness.</p>
+          <p>Leading communities from wilderness to promise.</p>
         </div>
         <form class="newsletter-form" action="https://formsubmit.co/tolbertinnovationhub@gmail.com" method="POST" data-subject="Newsletter sign-up">
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
@@ -668,14 +68,13 @@
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
-      <div class="foot-links"><div><h3>Foundation</h3><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About us</a></li><li><a href="team.html">Our team</a></li><li><a href="corporate-profile.html">Corporate profile</a></li><li><a href="goals.html">Our goals</a></li><li><a href="impact.html">Impact</a></li></ul></div><div><h3>Our work</h3><ul><li><a href="stemach.html">STEMACH</a></li><li><a href="heritage.html">Heritage Community Development</a></li><li><a href="culture.html">Culture &amp; Heritage</a></li><li><a href="community.html">Community Transformation</a></li><li><a href="projects.html">Projects</a></li><li><a href="flagship.html">Flagship Initiatives</a></li><li><a href="programs.html">Programs</a></li><li><a href="identity-project.html">Identity Project</a></li></ul></div><div><h3>Take part</h3><ul><li><a href="get-involved.html">Get involved</a></li><li><a href="support.html">Support us</a></li><li><a href="news.html">News &amp; Events</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="stories.html">Youth pathways</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
+      <div class="foot-links"><div><h3>Foundation</h3><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About us</a></li><li><a href="corporate-profile.html">Corporate profile</a></li><li><a href="team.html">Our team</a></li><li><a href="goals.html">Our goals</a></li><li><a href="impact.html">Our impact</a></li><li><a href="stories.html">Youth pathways</a></li></ul></div><div><h3>Programs</h3><ul><li><a href="programs.html">All programs</a></li><li><a href="stemach.html">STEMACH</a></li><li><a href="heritage.html">Heritage Community Development</a></li><li><a href="culture.html">Culture &amp; Heritage</a></li><li><a href="community.html">Community Transformation</a></li></ul></div><div><h3>Projects</h3><ul><li><a href="projects.html">All projects</a></li><li><a href="education-city.html">Education City</a></li><li><a href="scholarship-fund.html">Scholarship Fund</a></li><li><a href="incubation-fund.html">Business Incubation Fund</a></li><li><a href="smart-growth.html">Smart Growth Communities</a></li><li><a href="performing-arts.html">Performing Arts Network</a></li><li><a href="identity-project.html">Liberia Identity Project</a></li></ul></div><div><h3>Take part</h3><ul><li><a href="get-involved.html">Get involved</a></li><li><a href="support.html">Support us</a></li><li><a href="news.html">News &amp; events</a></li><li><a href="testimonials.html">Testimonials</a></li><li><a href="contact.html">Contact us</a></li></ul></div>
         <div><h3>Contact</h3><ul><li>William R. Tolbert Boulevard, Bentolcity, Montserrado County, Liberia</li><li><a href="tel:+231880751751">+231 880 751 751</a></li><li><a href="tel:+231772257667">+231 772 257 667</a></li><li><a href="mailto:info@joshualegacyfoundation.org">info@joshualegacyfoundation.org</a></li></ul></div>
       </div>
       <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
     </div>
   </footer>
   <!-- /layout:footer -->
-
   <script src="script.js"></script>
 </body>
 </html>

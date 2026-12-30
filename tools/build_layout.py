@@ -11,42 +11,72 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PRIMARY = [
-    ("about.html", "About"),
-    ("stemach.html", "STEMACH"),
-    ("culture.html", "Culture"),
-    ("community.html", "Community"),
-    ("projects.html", "Projects"),
-    ("testimonials.html", "Testimonials"),
-    ("news.html", "News"),
+# Header on computers: links, and buttons that open a panel of links.
+# A panel is (title, sentence, overview link, [(column heading or "", [(href, text, note)])]).
+ABOUT = [
+    ("about.html", "About us", "Our story, values and approach"),
+    ("corporate-profile.html", "Corporate profile", "Who we are, in one place"),
+    ("team.html", "Our team", "The people who lead and advise us"),
+    ("goals.html", "Our goals", "The roadmap to 2035"),
+    ("impact.html", "Our impact", "What we plan to change"),
+    ("stories.html", "Youth pathways", "From struggle to leadership"),
 ]
+MAIN_PROGRAMS = [
+    ("stemach.html", "STEMACH", ""),
+    ("heritage.html", "Heritage Community Development", ""),
+    ("culture.html", "Culture &amp; Heritage", ""),
+    ("community.html", "Community Transformation", ""),
+]
+AREAS = [
+    ("program-science.html", "Science &amp; Environment", ""),
+    ("program-technology.html", "Technology &amp; Digital Literacy", ""),
+    ("program-engineering.html", "Engineering &amp; Innovation", ""),
+    ("program-leadership.html", "Leadership &amp; Civic Education", ""),
+    ("program-arts.html", "Arts, Culture &amp; Heritage", ""),
+    ("program-life-skills.html", "Life Skills &amp; Entrepreneurship", ""),
+    ("program-health.html", "Healthcare &amp; Community Wellness", ""),
+    ("program-moral-formation.html", "Spiritual &amp; Moral Formation", ""),
+]
+PROJECTS = [
+    ("education-city.html", "Education City", "A proposed 5,000-acre campus"),
+    ("scholarship-fund.html", "Scholarship Fund", "Goal: USD 200 million"),
+    ("incubation-fund.html", "Business Incubation Fund", "Goal: USD 350 million"),
+    ("smart-growth.html", "Smart Growth Communities", "Infrastructure and enterprise together"),
+    ("performing-arts.html", "Performing Arts Network", "Kendejah and Liberian performers"),
+    ("identity-project.html", "Liberia Identity Project", "Culture, art, heritage and history"),
+]
+PRIMARY = [
+    ("About", ("The foundation", "Leading communities from wilderness to promise.",
+               ("about.html", "About us"), [("", ABOUT[:3]), ("", ABOUT[3:])])),
+    ("Programs", ("Programs", "Science, skills and leadership, rooted in Liberian culture.",
+                  ("programs.html", "See all programs"),
+                  [("Main programs", MAIN_PROGRAMS), ("Program areas", AREAS)])),
+    ("Projects", ("Projects", "What we are working to build across Liberia.",
+                  ("projects.html", "See all projects"), [("", PROJECTS[:3]), ("", PROJECTS[3:])])),
+    ("Get involved", "get-involved.html"),
+    ("Testimonials", "testimonials.html"),
+    ("News", "news.html"),
+    ("Contact", "contact.html"),
+]
+_links = lambda xs: [(h, n) for h, n, _ in xs]
 MENU = [
-    ("Foundation", [
-        ("index.html", "Home"), ("about.html", "About us"), ("team.html", "Our team"),
-        ("corporate-profile.html", "Corporate profile"), ("goals.html", "Our goals"),
-        ("impact.html", "Impact"),
-    ]),
-    ("Our work", [
-        ("stemach.html", "STEMACH"), ("heritage.html", "Heritage Community Development"),
-        ("culture.html", "Culture &amp; Heritage"), ("community.html", "Community Transformation"),
-        ("projects.html", "Projects"), ("flagship.html", "Flagship Initiatives"),
-        ("programs.html", "Programs"),
-        ("identity-project.html", "Identity Project"),
-    ]),
+    ("Foundation", [("index.html", "Home")] + _links(ABOUT)),
+    ("Programs", [("programs.html", "All programs")] + _links(MAIN_PROGRAMS)),
+    ("Projects", [("projects.html", "All projects")] + _links(PROJECTS)),
     ("Take part", [
         ("get-involved.html", "Get involved"), ("support.html", "Support us"),
-        ("news.html", "News &amp; Events"), ("testimonials.html", "Testimonials"), ("stories.html", "Youth pathways"),
+        ("news.html", "News &amp; events"), ("testimonials.html", "Testimonials"),
         ("contact.html", "Contact us"),
     ]),
 ]
-# Pages reached from the ones above; they highlight their parent in the header
-PARENT = {
-    "team.html": "about.html", "corporate-profile.html": "about.html", "goals.html": "about.html",
-    "impact.html": "about.html", "heritage.html": "culture.html", "identity-project.html": "projects.html",
-    "stories.html": "news.html", "programs.html": "projects.html", "addition.html": "projects.html", "flagship.html": "projects.html",
-}
-PAGES = [h for _, links in MENU for h, _ in links] + [
-    "addition.html", "challenge.html", "get-in-touch.html", "support-donate.html",
+# Which header button is marked for pages that sit under a panel
+SECTION = {h: "About" for h, _, _ in ABOUT}
+SECTION.update({h: "Programs" for h, _, _ in MAIN_PROGRAMS + AREAS})
+SECTION.update({h: "Projects" for h, _, _ in PROJECTS})
+SECTION.update({"programs.html": "Programs", "projects.html": "Projects", "flagship.html": "Projects",
+                "addition.html": "Programs"})
+PAGES = [h for _, links in MENU for h, _ in links] + [h for h, _, _ in AREAS] + [
+    "flagship.html", "addition.html", "challenge.html", "get-in-touch.html", "support-donate.html",
     "privacy.html", "404.html",
 ]
 
@@ -57,6 +87,7 @@ PHONE2, TEL2 = "+231 772 257 667", "+231772257667"
 FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
 
 ICONS = {
+    "chevron": '<path d="m6 9 6 6 6-6"/>',
     "arrow-right": '<path d="M5 12h14M13 5l7 7-7 7"/>',
     "arrow-left": '<path d="M19 12H5M11 19l-7-7 7-7"/>',
     "x": '<path d="M18 6 6 18M6 6l12 12"/>',
@@ -126,10 +157,26 @@ def sprite():
     return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true">{symbols}</svg>'
 
 
+def panel(label, data, page):
+    title, text, (href, more), columns = data
+    key = label.lower()
+    cols = ""
+    for heading, links in columns:
+        items = "".join(
+            f'<li><a href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if h == page else ""}>'
+            f'<b>{n}</b>{"<span>" + d + "</span>" if d else ""}</a></li>' for h, n, d in links)
+        cols += f'<div{" class=" + chr(34) + "wide" + chr(34) if len(links) > 6 else ""}>{"<h3>" + heading + "</h3>" if heading else ""}<ul>{items}</ul></div>'
+    here = " here" if SECTION.get(page) == label else ""
+    return (f'<li><button class="nav-btn{here}" type="button" aria-expanded="false" aria-controls="sub-{key}">{label}{icon("chevron")}</button>'
+            f'<div class="sub" id="sub-{key}" hidden><div class="sub-in"><div class="sub-lead"><h2>{title}</h2><p>{text}</p>'
+            f'<a class="text-link" href="{href}">{more}{icon("arrow-right")}</a></div>{cols}</div></div></li>')
+
+
 def header(page):
-    here = PARENT.get(page, page)
     cur = lambda h, p: ' aria-current="page"' if h == p else ""
-    nav = "".join(f'<li><a href="{h}"{cur(h, here)}>{t}</a></li>' for h, t in PRIMARY)
+    nav = "".join(
+        f'<li><a href="{d}"{cur(d, page)}>{n}</a></li>' if isinstance(d, str) else panel(n, d, page)
+        for n, d in PRIMARY)
     groups = "".join(
         f'<div><h2>{title}</h2><ul>' + "".join(f'<li><a href="{h}"{cur(h, page)}>{t}</a></li>' for h, t in links) + "</ul></div>"
         for title, links in MENU)
@@ -161,7 +208,7 @@ def footer():
       <div class="foot-top">
         <div class="foot-brand">
           <img src="assets/brand/logo-reversed.svg" alt="The Joshua Legacy Foundation" width="594" height="263" loading="lazy">
-          <p>Leading communities from wilderness to promise, function and wholesomeness.</p>
+          <p>Leading communities from wilderness to promise.</p>
         </div>
         <form class="newsletter-form" action="{FORM_ACTION}" method="POST" data-subject="Newsletter sign-up">
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
@@ -184,7 +231,8 @@ def from_root(html):
 
 
 def sitemap():
-    pages = [h for _, links in MENU for h, _ in links] + ["support-donate.html", "privacy.html"]
+    pages = [h for _, links in MENU for h, _ in links] + [h for h, _, _ in AREAS] + [
+        "flagship.html", "support-donate.html", "privacy.html"]
     urls = "".join(f"  <url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>\n" for p in pages)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + urls + "</urlset>\n")
