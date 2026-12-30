@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src https://api.github.com https://api.anthropic.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17003F">
   <meta name="referrer" content="no-referrer">
   <title>Studio | The Joshua Legacy Foundation</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
@@ -12,41 +13,46 @@
 </head>
 <body>
   <main id="gate" class="gate">
-    <img src="assets/brand/logo.svg" alt="The Joshua Legacy Foundation" width="594" height="263">
-    <h1>Studio</h1>
-    <p>Update the website, see the result, then publish it.</p>
-    <form id="unlock" hidden>
-      <input type="text" name="username" autocomplete="username" value="studio" hidden>
-      <label for="pass">Your password</label>
-      <input type="password" id="pass" name="password" autocomplete="current-password" required>
-      <p id="passMsg" class="msg" role="alert"></p>
-      <button class="btn" id="unlockBtn">Open the Studio</button>
-      <button type="button" class="link" id="forgot">I forgot it, or I have a new GitHub code</button>
-    </form>
-    <form id="signin" hidden>
-      <p class="help">Do this once on each device. After that, you only need your password.</p>
-      <label for="key">1. Paste your GitHub code</label>
-      <input type="password" id="key" autocomplete="off" required spellcheck="false">
-      <input type="text" name="username" autocomplete="username" value="studio" hidden>
-      <label for="new1">2. Choose your own password</label>
-      <small class="help">At least 12 characters. Three or four words that do not belong together are strong and easy to remember.</small>
-      <input type="password" id="new1" name="new-password" autocomplete="new-password" required>
-      <label for="new2">Type the password again</label>
-      <input type="password" id="new2" autocomplete="new-password" required>
-      <p id="gateMsg" class="msg" role="alert"></p>
-      <button class="btn" id="signinBtn">Save and open the Studio</button>
-      <button type="button" class="link" id="back" hidden>Back to my password</button>
-    </form>
-    <details id="how">
-      <summary>How do I get a GitHub code?</summary>
-      <ol>
-        <li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Website+Studio&amp;description=Joshua+Legacy+website&amp;target_name=tolberttech&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">this GitHub page</a> and sign in.</li>
-        <li>Under Repository access, choose <b>Only select repositories</b>, then <b>Joshua-Legacy-Foundationfinal</b>.</li>
-        <li>Under Permissions, set <b>Contents</b> to <b>Read and write</b>. Add nothing else.</li>
-        <li>Press Generate token, copy it and paste it here.</li>
-      </ol>
-      <p>Never send the code or your password to anyone, and never type them in the chat.</p>
-    </details>
+    <div class="door">
+      <svg class="rings" viewBox="0 0 520 520" aria-hidden="true"><circle cx="260" cy="260" r="247" pathLength="360" stroke="#D7A74F" stroke-dasharray="248 360" transform="rotate(146 260 260)"/><circle cx="260" cy="260" r="223" pathLength="360" stroke="#C7B40E" stroke-dasharray="260 360" transform="rotate(140 260 260)"/></svg>
+      <div class="panel">
+        <img src="assets/brand/logo.svg" alt="The Joshua Legacy Foundation" width="594" height="263">
+        <h1>Studio</h1>
+        <p>Update the website, see the result, then publish it.</p>
+        <form id="unlock" hidden>
+          <input type="text" name="username" autocomplete="username" value="studio" hidden>
+          <label for="pass">Your password</label>
+          <div class="secret"><input type="password" id="pass" name="password" autocomplete="current-password" required><button type="button" data-show="pass" aria-label="Show what I typed">Show</button></div>
+          <p id="passMsg" class="msg" role="alert"></p>
+          <button class="btn" id="unlockBtn">Open the Studio</button>
+          <button type="button" class="link" id="forgot">I forgot it, or I have a new GitHub code</button>
+        </form>
+        <form id="signin" hidden>
+          <p class="help">Do this once on each device. After that, you only need your password.</p>
+          <label for="key">1. Paste your GitHub code</label>
+          <div class="secret"><input type="password" id="key" autocomplete="off" required spellcheck="false"><button type="button" data-show="key" aria-label="Show what I typed">Show</button></div>
+          <input type="text" name="username" autocomplete="username" value="studio" hidden>
+          <label for="new1">2. Choose your own password</label>
+          <small class="help">At least 12 characters. Three or four words that do not belong together are strong and easy to remember.</small>
+          <div class="secret"><input type="password" id="new1" name="new-password" autocomplete="new-password" required><button type="button" data-show="new1" aria-label="Show what I typed">Show</button></div>
+          <label for="new2">Type the password again</label>
+          <div class="secret"><input type="password" id="new2" autocomplete="new-password" required><button type="button" data-show="new2" aria-label="Show what I typed">Show</button></div>
+          <p id="gateMsg" class="msg" role="alert"></p>
+          <button class="btn" id="signinBtn">Save and open the Studio</button>
+          <button type="button" class="link" id="back" hidden>Back to my password</button>
+        </form>
+        <details id="how">
+          <summary>How do I get a GitHub code?</summary>
+          <ol>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Website+Studio&amp;description=Joshua+Legacy+website&amp;target_name=tolberttech&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">this GitHub page</a> and sign in.</li>
+            <li>Under Repository access, choose <b>Only select repositories</b>, then <b>Joshua-Legacy-Foundationfinal</b>.</li>
+            <li>Under Permissions, set <b>Contents</b> to <b>Read and write</b>. Add nothing else.</li>
+            <li>Press Generate token, copy it and paste it here.</li>
+          </ol>
+          <p>Never send the code or your password to anyone, and never type them in the chat.</p>
+        </details>
+      </div>
+    </div>
   </main>
 
   <div id="app" hidden>

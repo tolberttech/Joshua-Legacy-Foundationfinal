@@ -173,6 +173,7 @@ if (typeof document !== 'undefined') start();
 function start() {
   if (window.top !== window.self) { document.body.textContent = ''; return; }
   const $ = id => document.getElementById(id);
+  const small = () => matchMedia('(max-width: 860px), (max-aspect-ratio: 3/5)').matches;
   const API = 'https://api.github.com/repos/tolberttech/Joshua-Legacy-Foundationfinal';
   const PAGES = [['index.html', 'Home'], ['about.html', 'About us'], ['corporate-profile.html', 'Corporate profile'], ['team.html', 'Our team'], ['goals.html', 'Our goals'],
     ['impact.html', 'Our impact'], ['stories.html', 'Youth pathways'], ['programs.html', 'All programs'], ['stemach.html', 'STEMACH'], ['heritage.html', 'Heritage Community Development'],
@@ -848,10 +849,10 @@ Use only facts the person gave you or that are already on the site. Never invent
 
   /* Tabs, sign-in and lock ------------------------------------------------------------------------- */
   function tab(name, onlyPhone) {
-    const small = matchMedia('(max-width: 860px)').matches;
-    if (!small && (name === 'preview' || onlyPhone)) return;
+    const phone = small();
+    if (!phone && (name === 'preview' || onlyPhone)) return;
     for (const n of ['chat', 'content', 'preview']) {
-      $(n).hidden = small ? n !== name : n !== name && n !== 'preview';
+      $(n).hidden = phone ? n !== name : n !== name && n !== 'preview';
       $('tab-' + n).setAttribute('aria-selected', String(n === name));
     }
     fit();
@@ -896,6 +897,12 @@ Use only facts the person gave you or that are already on the site. Never invent
     try { token = await vault.open($('pass').value); } catch (x) { $('pass').value = ''; $('unlockBtn').disabled = false; return gate(!vault.read(), x.message); }
     open();
   };
+  for (const b of document.querySelectorAll('[data-show]')) b.onclick = () => {
+    const hide = $(b.dataset.show).type === 'text';
+    $(b.dataset.show).type = hide ? 'password' : 'text';
+    b.textContent = hide ? 'Show' : 'Hide';
+    b.setAttribute('aria-label', b.textContent + ' what I typed');
+  };
   $('forgot').onclick = () => gate(true);
   $('back').onclick = () => gate(false);
   $('page').append(...PAGES.map(([p, n]) => el('option', { value: p, textContent: n })));
@@ -918,8 +925,8 @@ Use only facts the person gave you or that are already on the site. Never invent
     $('attach').value = ''; showFiles(); $('text').focus();
   };
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, awake, { passive: true });
-  addEventListener('resize', () => { if (!$('app').hidden) { const s = ['chat', 'content', 'preview'].find(n => $('tab-' + n).getAttribute('aria-selected') === 'true'); tab(matchMedia('(max-width: 860px)').matches ? s : s === 'preview' ? 'chat' : s); fit(); } });
-  if (matchMedia('(max-width: 860px)').matches) $('phone').click();
+  addEventListener('resize', () => { if (!$('app').hidden) { const s = ['chat', 'content', 'preview'].find(n => $('tab-' + n).getAttribute('aria-selected') === 'true'); tab(small() ? s : s === 'preview' ? 'chat' : s); fit(); } });
+  if (small()) $('phone').click();
   gate(!vault.read());
   if (token) open();
 }
