@@ -23,6 +23,13 @@ FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
 SENDWAVE = {"Recipient Contact Number": "+231 772 257 667", "Legal Recipient Name": "John Magero"}
 JS_FLAG = "document.documentElement.classList.add('js')"
 OUTSIDE = {"https://www.sendwave.com/"}
+YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[\w-]{11}")
+# The Studio is the only page that may talk to GitHub and Claude
+STUDIO = "studio.html"
+STUDIO_CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
+              "font-src 'self'; connect-src https://api.github.com https://api.anthropic.com; frame-src 'self'; base-uri 'none'; form-action 'none'")
+UPLOADS = {".webp": (b"RIFF", 8), ".jpg": (b"\xff\xd8\xff", 8), ".mp4": (b"ftyp", 41), ".webm": (b"\x1a\x45\xdf\xa3", 41),
+           ".pdf": (b"%PDF", 41), ".docx": (b"PK", 41), ".xlsx": (b"PK", 41), ".pptx": (b"PK", 41)}  # first bytes, most MB
 
 
 class Page(HTMLParser):
@@ -44,7 +51,7 @@ class Page(HTMLParser):
         if a.get("id"):
             self.ids.add(a["id"])
         if tag == "meta" and (a.get("http-equiv") or "").lower() == "content-security-policy":
-            self.csp = True
+            self.csp = a.get("content")
         if tag in ("iframe", "object", "embed", "base"):
             self.bad.append(f"<{tag}> is not allowed")
         if tag == "script" and a.get("src", "script.js").lstrip("/") != "script.js":
@@ -63,8 +70,24 @@ class Page(HTMLParser):
                 self.links.append(a[k])
 
 
+def check_uploads():
+    problems = []
+    for path in (ROOT / "assets" / "uploads").iterdir():
+        if path.name == ".gitkeep":
+            continue
+        start, most = UPLOADS.get(path.suffix, (None, 0))
+        data = b"" if path.is_symlink() else path.read_bytes()
+        if not start or start not in data[:12] or not re.fullmatch(r"[a-z0-9-]+\.[a-z0-9]+", path.name):
+            problems.append(f"{path.name}: this kind of file is not allowed")
+        elif len(data) > most * 1024 * 1024:
+            problems.append(f"{path.name}: larger than {most} MB")
+        elif path.suffix in (".webp", ".jpg") and (b"Exif\0\0" in data[:4096] or b"EXIF" in data[-70000:]):
+            problems.append(f"{path.name}: the photo still holds camera or location data")
+    return problems
+
+
 def check_files():
-    problems, pages = [], {}
+    problems, pages = check_uploads(), {}
     for path in sorted(ROOT.glob("*.html")):
         text = path.read_text(encoding="utf-8")
         if path.name.startswith("google"):
@@ -72,6 +95,10 @@ def check_files():
         p = Page()
         p.feed(text)
         pages[path.name] = p
+        if path.name == STUDIO:
+            if p.csp != STUDIO_CSP or sorted(re.findall(r"<script[^>]*>", text)) != ['<script src="studio.js">'] or "<form action" in text:
+                problems.append("studio.html: its protections were changed")
+            continue
         problems += [f"{path.name}: {b}" for b in p.bad]
         if not p.csp:
             problems.append(f"{path.name}: browser protection line is missing")
@@ -80,7 +107,7 @@ def check_files():
             if re.match(r"(mailto|tel):", link):
                 continue
             if link.startswith("https:"):
-                if link not in OUTSIDE and not link.startswith((f"https://{HOST}/", FORM_ACTION)):
+                if name != STUDIO and link not in OUTSIDE and not YOUTUBE.fullmatch(link) and not link.startswith((f"https://{HOST}/", FORM_ACTION)):
                     problems.append(f"{name}: unknown outside link {link}")
                 continue
             target, _, anchor = link.partition("#")
@@ -112,7 +139,7 @@ def fetch(name):
 
 
 def check_live():
-    names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css"]
+    names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css", "studio.js", "studio.css"]
     with ThreadPoolExecutor(6) as pool:
         problems = [p for p in pool.map(fetch, names) if p]
     with socket.create_connection((HOST, 443), 20) as s, ssl.create_default_context().wrap_socket(s, server_hostname=HOST) as t:

@@ -45,6 +45,8 @@ Do not edit the copies between `<!-- layout:... -->` comments; the script replac
 - `tools/content.py`: checks that content and turns it into page sections; all of it is treated as plain text
 - `tools/from_issue.py` and `.github/workflows/publish.yml`: publish a change sent with one of the GitHub forms
 - `tools/check.py`: broken links, unknown scripts and outside links, form destinations and the locked SendWave details. It runs on every change, and every Monday it also compares the live site with this repository.
+- `studio.html`, `studio.js`, `studio.css`: the editing screen. It has no server: it uses the person's own GitHub key, saves to the `studio` branch, and `publish.yml` takes only `content/*.json` and `assets/uploads/` from there
+- `tools/test_studio.mjs`: checks that the Studio preview and the real pages are drawn the same. Run it after changing `studio.js` or `tools/content.py`
 - The header templates include a Content-Security-Policy, so a browser refuses scripts that are not part of the site. A new outside service must be added to `CSP` in `tools/build_layout.py`.
 
 ## Forms
