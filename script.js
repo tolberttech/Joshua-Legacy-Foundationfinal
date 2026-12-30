@@ -35,7 +35,8 @@
     navBtns.forEach(function (b) {
       var on = b === btn;
       b.setAttribute('aria-expanded', String(on));
-      $(b.getAttribute('aria-controls')).hidden = !on;
+      var sub = $(b.getAttribute('aria-controls'));
+      if (sub) sub.hidden = !on;
     });
   }
   navBtns.forEach(function (b) {

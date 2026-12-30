@@ -1,0 +1,73 @@
+name: Publish content
+on:
+  issues:
+    types: [opened]
+  push:
+    branches: [main]
+    paths: ["content/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      SENDER: ${{ github.event.issue.user.login }}
+    steps:
+      # Anyone on GitHub can open an issue. Only people who can already change the site get past here.
+      - name: Is this person allowed to publish?
+        id: who
+        run: |
+          ok=yes
+          if [ -n "$ISSUE" ]; then
+            role=$(gh api "repos/$REPO/collaborators/$SENDER/permission" --jq .permission || echo none)
+            case "$role" in admin|write) ;; *) ok=no ;; esac
+          fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        if: steps.who.outputs.ok == 'yes'
+        with:
+          ref: main
+      - name: Read the form
+        id: form
+        if: steps.who.outputs.ok == 'yes' && env.ISSUE != ''
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q --only-binary :all: --require-hashes -r tools/requirements.txt
+          code=0
+          "$RUNNER_TEMP/venv/bin/python" tools/from_issue.py > "$RUNNER_TEMP/reply.md" || code=$?
+          if [ "$code" = 3 ]; then echo "skip=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit "$code"
+      - name: Build, check and publish
+        if: steps.who.outputs.ok == 'yes' && steps.form.outputs.skip != 'yes'
+        run: |
+          rm -rf tools/__pycache__
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 tools/build_layout.py
+          python3 tools/check.py
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to change"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Publish content${ISSUE:+ from form $ISSUE}"
+          git push -q origin HEAD:main
+          gh api -X POST "repos/$REPO/pages/builds" --silent
+      - name: Reply on the form
+        if: always() && env.ISSUE != '' && steps.who.outputs.ok == 'yes' && steps.form.outputs.skip != 'yes'
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          reply="$RUNNER_TEMP/reply.md"
+          if [ "$RESULT" != success ] && { [ ! -s "$reply" ] || grep -q '^Done' "$reply"; }; then
+            echo "Not published. The safety check stopped this change, and the site stays as it was." > "$reply"
+          fi
+          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@"$reply" --silent
+          gh api -X PATCH "repos/$REPO/issues/$ISSUE" -f state=closed --silent

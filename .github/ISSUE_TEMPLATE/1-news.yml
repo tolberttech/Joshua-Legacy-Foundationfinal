@@ -1,0 +1,64 @@
+name: "Add news or an event"
+description: "Publish a post on the News & Events page"
+title: "News post"
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: "News title"
+      description: "To correct a post, use the same title again."
+    validations:
+      required: 1
+  - type: dropdown
+    id: f1
+    attributes:
+      label: "News or event"
+      options:
+        - "News"
+        - "Event"
+    validations:
+      required: 1
+  - type: input
+    id: f2
+    attributes:
+      label: "Date"
+      description: "Year, month, day"
+      placeholder: "2027-01-31"
+    validations:
+      required: 1
+  - type: input
+    id: f3
+    attributes:
+      label: "Place"
+      placeholder: "Bentolcity"
+    validations:
+      required: 0
+  - type: textarea
+    id: f4
+    attributes:
+      label: "Text"
+      description: "Leave an empty line between paragraphs."
+    validations:
+      required: 1
+  - type: textarea
+    id: f5
+    attributes:
+      label: "Photo"
+      description: "Optional. Tap here and choose one JPG or PNG photo. Location data is removed from the copy on the website."
+    validations:
+      required: 0
+  - type: input
+    id: f6
+    attributes:
+      label: "What the photo shows"
+      description: "Needed if you add a photo. It is read aloud to blind visitors."
+      placeholder: "Students testing water in Bentolcity"
+    validations:
+      required: 0
+  - type: checkboxes
+    id: f7
+    attributes:
+      label: "Permission"
+      options:
+        - label: "Everyone shown or named agreed to this. For anyone under 18, a parent or guardian agreed."
+          required: true

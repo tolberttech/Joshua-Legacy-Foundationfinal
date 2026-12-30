@@ -1,0 +1,31 @@
+name: "Add a testimonial"
+description: "Publish a testimonial that someone gave you"
+title: "Testimonial"
+body:
+  - type: textarea
+    id: f0
+    attributes:
+      label: "Their words"
+      description: "Copy them exactly as the person wrote them."
+    validations:
+      required: 1
+  - type: input
+    id: f1
+    attributes:
+      label: "Their name"
+    validations:
+      required: 1
+  - type: input
+    id: f2
+    attributes:
+      label: "Their role and town"
+      placeholder: "Teacher, Monrovia"
+    validations:
+      required: 0
+  - type: checkboxes
+    id: f3
+    attributes:
+      label: "Permission"
+      options:
+        - label: "This person is 18 or older and agreed that we may publish their name and words."
+          required: true

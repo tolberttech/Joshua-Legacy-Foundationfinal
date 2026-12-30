@@ -1,0 +1,56 @@
+name: "Change contact details or fund goals"
+description: "Update a phone number, email, address or fund goal on every page"
+title: "Change details"
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: "Main phone"
+      description: "Fill in only what should change."
+      placeholder: "+231 880 751 751"
+    validations:
+      required: 0
+  - type: input
+    id: f1
+    attributes:
+      label: "Second phone"
+      description: "This does not change the SendWave number. That is locked."
+      placeholder: "+231 772 257 667"
+    validations:
+      required: 0
+  - type: input
+    id: f2
+    attributes:
+      label: "Public email"
+      description: "Must end in @joshualegacyfoundation.org"
+      placeholder: "info@joshualegacyfoundation.org"
+    validations:
+      required: 0
+  - type: input
+    id: f3
+    attributes:
+      label: "Address"
+    validations:
+      required: 0
+  - type: input
+    id: town
+    attributes:
+      label: "Town and country"
+      description: "Shown in the menu. Change it if the address moves to another town."
+      placeholder: "Bentolcity, Liberia"
+    validations:
+      required: false
+  - type: input
+    id: f4
+    attributes:
+      label: "Scholarship Fund goal"
+      placeholder: "USD 200 million"
+    validations:
+      required: 0
+  - type: input
+    id: f5
+    attributes:
+      label: "Business Incubation Fund goal"
+      placeholder: "USD 350 million"
+    validations:
+      required: 0

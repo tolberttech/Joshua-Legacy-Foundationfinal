@@ -1,0 +1,48 @@
+name: "Add or update a team member"
+description: "Add someone to the team page, or change their details"
+title: "Team member"
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: "Full name"
+      description: "To update someone, write the name exactly as it is on the team page."
+    validations:
+      required: 1
+  - type: input
+    id: f1
+    attributes:
+      label: "Role"
+    validations:
+      required: 1
+  - type: dropdown
+    id: f2
+    attributes:
+      label: "Group"
+      description: "People under Leadership need a photo."
+      options:
+        - "Leadership"
+        - "Operations and advisors"
+    validations:
+      required: 1
+  - type: textarea
+    id: f3
+    attributes:
+      label: "About this person"
+      description: "Leave an empty line between paragraphs. This replaces the old text."
+    validations:
+      required: 1
+  - type: textarea
+    id: f4
+    attributes:
+      label: "Portrait photo"
+      description: "Tap here and choose one JPG or PNG photo. Leave empty to keep the current photo."
+    validations:
+      required: 0
+  - type: checkboxes
+    id: f5
+    attributes:
+      label: "Permission"
+      options:
+        - label: "This person agreed to appear on the website."
+          required: true

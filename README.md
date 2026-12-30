@@ -2,6 +2,8 @@
 
 Static site served by GitHub Pages from `main`. No build step is needed to publish.
 
+To update news, testimonials, team, contact details or fund goals, see [EDITING.md](EDITING.md).
+
 ## Files
 
 - `index.html`, `about.html`, `stemach.html`, `heritage.html`, `culture.html`, `community.html`, `flagship.html`, `news.html`, `programs.html`, `get-involved.html`, `contact.html`: the pages in the website content document
@@ -25,7 +27,7 @@ Static site served by GitHub Pages from `main`. No build step is needed to publi
 | Lime | `#C7B40E` |
 | Palm green | `#5F721C` |
 
-Headings use Archivo (wide, extra bold). Text uses DM Sans.
+Headings use Bricolage Grotesque. Text uses Figtree.
 
 ## Changing the header, menu or footer
 
@@ -36,6 +38,14 @@ python3 tools/build_layout.py
 ```
 
 Do not edit the copies between `<!-- layout:... -->` comments; the script replaces them.
+
+## Content and safety
+
+- `content/*.json`: news, testimonials, team, and the contact details and fund goals used on every page
+- `tools/content.py`: checks that content and turns it into page sections; all of it is treated as plain text
+- `tools/from_issue.py` and `.github/workflows/publish.yml`: publish a change sent with one of the GitHub forms
+- `tools/check.py`: broken links, unknown scripts and outside links, form destinations and the locked SendWave details. It runs on every change, and every Monday it also compares the live site with this repository.
+- The header templates include a Content-Security-Policy, so a browser refuses scripts that are not part of the site. A new outside service must be added to `CSP` in `tools/build_layout.py`.
 
 ## Forms
 

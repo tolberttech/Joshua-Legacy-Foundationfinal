@@ -6,10 +6,19 @@ Run from the repository root:  python3 tools/build_layout.py
 Edit the templates below, never the copies inside the pages: everything
 between <!-- layout:NAME --> and <!-- /layout:NAME --> is replaced on each run.
 """
+import base64
+import hashlib
 import re
+import sys
 from pathlib import Path
 
+import content
+
 ROOT = Path(__file__).resolve().parent.parent
+try:
+    SET = content.settings()
+except content.ContentError as e:
+    sys.exit(f"Content problem: {e}")
 
 # Header on computers: links, and buttons that open a panel of links.
 # A panel is (title, sentence, overview link, [(column heading or "", [(href, text, note)])]).
@@ -39,8 +48,8 @@ AREAS = [
 ]
 PROJECTS = [
     ("education-city.html", "Education City", "A proposed 5,000-acre campus"),
-    ("scholarship-fund.html", "Scholarship Fund", "Goal: USD 200 million"),
-    ("incubation-fund.html", "Business Incubation Fund", "Goal: USD 350 million"),
+    ("scholarship-fund.html", "Scholarship Fund", f"Goal: {SET['scholarship_goal']}"),
+    ("incubation-fund.html", "Business Incubation Fund", f"Goal: {SET['incubation_goal']}"),
     ("smart-growth.html", "Smart Growth Communities", "Infrastructure and enterprise together"),
     ("performing-arts.html", "Performing Arts Network", "Kendejah and Liberian performers"),
     ("identity-project.html", "Liberia Identity Project", "Culture, art, heritage and history"),
@@ -81,9 +90,10 @@ PAGES = [h for _, links in MENU for h, _ in links] + [h for h, _, _ in AREAS] + 
 ]
 
 SITE = "https://joshualegacyfoundation.org"
-EMAIL = "info@joshualegacyfoundation.org"
-PHONE, TEL = "+231 880 751 751", "+231880751751"
-PHONE2, TEL2 = "+231 772 257 667", "+231772257667"
+EMAIL = SET["email"]
+PHONE, TEL = SET["phone_main"], content.tel(SET["phone_main"])
+PHONE2, TEL2 = SET["phone_second"], content.tel(SET["phone_second"])
+ADDRESS, TOWN = content.escape(SET["address"]), content.escape(SET["town"])
 FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
 
 ICONS = {
@@ -141,13 +151,21 @@ def icon(name):
     return f'<svg class="icon" aria-hidden="true"><use href="#i-{name}"/></svg>'
 
 
-HEAD = """<meta name="theme-color" content="#280068">
+JS_FLAG = "document.documentElement.classList.add('js')"
+# What the browser may load. Anything else, such as a script slipped into a page, is refused.
+CSP = "; ".join((
+    "default-src 'none'",
+    "script-src 'self' 'sha256-" + base64.b64encode(hashlib.sha256(JS_FLAG.encode()).digest()).decode() + "'",
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    "connect-src https://formsubmit.co", "form-action https://formsubmit.co", "base-uri 'none'"))
+HEAD = f"""<meta http-equiv="Content-Security-Policy" content="{CSP}">
+  <meta name="theme-color" content="#280068">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="brand.css">
-  <script>document.documentElement.classList.add('js')</script>"""
+  <script>{JS_FLAG}</script>"""
 
 
 def sprite():
@@ -195,7 +213,7 @@ def header(page):
       <button class="menu-close" id="drawerCloseBtn" type="button">{icon("x")}Close</button>
     </div>
     <nav class="wrap menu-groups" aria-label="All pages">{groups}</nav>
-    <div class="wrap menu-foot"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TEL}">{PHONE}</a><a href="tel:{TEL2}">{PHONE2}</a><span>Bentolcity, Liberia</span></div>
+    <div class="wrap menu-foot"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{TEL}">{PHONE}</a><a href="tel:{TEL2}">{PHONE2}</a><span>{TOWN}</span></div>
   </div>"""
 
 
@@ -218,7 +236,7 @@ def footer():
         </form>
       </div>
       <div class="foot-links">{cols}
-        <div><h3>Contact</h3><ul><li>William R. Tolbert Boulevard, Bentolcity, Montserrado County, Liberia</li><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="tel:{TEL2}">{PHONE2}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
+        <div><h3>Contact</h3><ul><li>{ADDRESS}</li><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="tel:{TEL2}">{PHONE2}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
       </div>
       <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
     </div>
@@ -249,18 +267,35 @@ def put(html, name, body):
     return pat.sub(lambda _: region(name, body), html, count=1)
 
 
-if __name__ == "__main__":
-    for page in PAGES:
-        path = ROOT / page
-        with open(path, encoding="utf-8", newline="") as fh:
-            html = fh.read()
-        crlf = "\r\n" in html
-        html = html.replace("\r\n", "\n")
+def rewrite(path, change):
+    with open(path, encoding="utf-8", newline="") as fh:
+        html = fh.read()
+    crlf = "\r\n" in html
+    html = change(html.replace("\r\n", "\n"))
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(html.replace("\n", "\r\n") if crlf else html)
+
+
+def build(page, extra):
+    def change(html):
+        html = content.swap(html, SET, ["email"] if page == content.LOCKED_PAGE else None)
         for name, body in (("head", HEAD), ("sprite", sprite()), ("header", header(page)), ("footer", footer())):
             html = put(html, name, body)
-        if page == "404.html":
-            html = from_root(html)
-        with open(path, "w", encoding="utf-8", newline="") as fh:
-            fh.write(html.replace("\n", "\r\n") if crlf else html)
+        if extra is not None:
+            html = put(html, "content", extra)
+        return from_root(html) if page == "404.html" else html
+    rewrite(ROOT / page, change)
+
+
+if __name__ == "__main__":
+    # Check all the content first, so a mistake never leaves the site half updated
+    try:
+        bodies = {page: make() for page, make in content.BODIES.items()}
+    except content.ContentError as e:
+        sys.exit(f"Content problem: {e}")
+    for page in PAGES:
+        build(page, bodies.get(page))
+    rewrite(ROOT / "script.js", lambda js: content.swap(js, SET))
     (ROOT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
+    content.mark_applied(SET)
     print("updated", len(PAGES), "pages")
