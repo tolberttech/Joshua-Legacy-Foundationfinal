@@ -1,0 +1,26 @@
+name: Safety check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Pages, links, forms and payment details
+        run: python3 tools/check.py
+      - name: Pages match the templates and content
+        if: github.event_name == 'pull_request'
+        run: python3 tools/build_layout.py && git diff --exit-code --stat
+      - name: Live site matches the approved version
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 tools/check.py --live

@@ -1,0 +1,21 @@
+name: "Remove something"
+description: "Take a news post, testimonial or team member off the site"
+title: "Remove"
+body:
+  - type: dropdown
+    id: f0
+    attributes:
+      label: "What do you want to remove?"
+      options:
+        - "News or event"
+        - "Testimonial"
+        - "Team member"
+    validations:
+      required: 1
+  - type: input
+    id: f1
+    attributes:
+      label: "Exact title or name"
+      description: "Copy it from the website."
+    validations:
+      required: 1
