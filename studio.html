@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src https://api.github.com https://api.anthropic.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Studio | The Joshua Legacy Foundation</title>
+  <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <main id="gate" class="gate">
+    <img src="assets/brand/logo.svg" alt="The Joshua Legacy Foundation" width="594" height="263">
+    <h1>Studio</h1>
+    <p>Update the website, see the result, then publish it.</p>
+    <form id="signin">
+      <input type="text" name="username" autocomplete="username" value="studio" hidden>
+      <label for="key">Your GitHub key</label>
+      <input type="password" id="key" name="password" autocomplete="current-password" required spellcheck="false">
+      <p id="gateMsg" class="msg" role="alert"></p>
+      <button class="btn" id="signinBtn">Open the Studio</button>
+    </form>
+    <details>
+      <summary>How do I get a key?</summary>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Website+Studio&amp;description=Joshua+Legacy+website&amp;target_name=tolberttech&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">this GitHub page</a> and sign in.</li>
+        <li>Under Repository access, choose <b>Only select repositories</b>, then <b>Joshua-Legacy-Foundationfinal</b>.</li>
+        <li>Under Permissions, set <b>Contents</b> to <b>Read and write</b>. Add nothing else.</li>
+        <li>Press Generate token, copy it and paste it here. Let your browser save it as a password.</li>
+      </ol>
+      <p>Treat the key like a password. Never send it to anyone or type it in the chat.</p>
+    </details>
+  </main>
+
+  <div id="app" hidden>
+    <header class="bar">
+      <img src="assets/brand/mark-reversed.svg" alt="" width="40" height="40">
+      <b>Studio</b>
+      <span id="saved" role="status"></span>
+      <button id="lock" class="quiet">Lock</button>
+      <button id="review" class="btn gold" disabled>Review and publish</button>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="Studio">
+      <button role="tab" id="tab-chat" aria-controls="chat" aria-selected="true">Assistant</button>
+      <button role="tab" id="tab-content" aria-controls="content" aria-selected="false">Content</button>
+      <button role="tab" id="tab-preview" aria-controls="preview" aria-selected="false">Preview</button>
+    </nav>
+    <section id="chat" class="side" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="mode"><span id="modeText"></span><button id="aiBtn" class="link"></button></div>
+      <div id="log" class="log" role="log" aria-live="polite"></div>
+      <div id="chips" class="chips"></div>
+      <form id="say">
+        <div id="files" class="files"></div>
+        <label class="icon" title="Add a photo, video or document"><input type="file" id="attach" multiple accept="image/*,video/mp4,video/webm,.pdf,.docx,.xlsx,.pptx"><span aria-hidden="true">+</span><span class="sr">Add a photo, video or document</span></label>
+        <textarea id="text" rows="1" placeholder="Write here" aria-label="Message"></textarea>
+        <button class="btn" id="sendBtn">Send</button>
+      </form>
+    </section>
+    <section id="content" class="side" role="tabpanel" aria-labelledby="tab-content" hidden></section>
+    <section id="preview" class="view" role="tabpanel" aria-label="Preview">
+      <div class="tools">
+        <label class="sr" for="page">Page</label><select id="page"></select>
+        <div class="seg" role="group" aria-label="Screen size"><button id="wide" aria-pressed="true">Computer</button><button id="phone" aria-pressed="false">Phone</button></div>
+        <div class="seg" role="group" aria-label="Clicking does"><button id="edit" aria-pressed="true">Edit</button><button id="browse" aria-pressed="false">Browse</button></div>
+      </div>
+      <p class="hint" id="hint"></p>
+      <div class="stage" id="stage"><iframe id="frame" title="Page preview" sandbox="allow-same-origin"></iframe></div>
+    </section>
+  </div>
+  <dialog id="sheet"></dialog>
+  <script src="studio.js"></script>
+</body>
+</html>

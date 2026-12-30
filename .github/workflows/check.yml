@@ -21,6 +21,9 @@ jobs:
       - name: Pages match the templates and content
         if: github.event_name == 'pull_request'
         run: python3 tools/build_layout.py && git diff --exit-code --stat
+      - name: Studio preview matches the real pages
+        if: github.event_name == 'pull_request'
+        run: node tools/test_studio.mjs
       - name: Live site matches the approved version
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python3 tools/check.py --live

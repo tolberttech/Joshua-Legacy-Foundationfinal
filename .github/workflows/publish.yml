@@ -3,13 +3,14 @@ on:
   issues:
     types: [opened]
   push:
-    branches: [main]
-    paths: ["content/**"]
+    branches: [main, studio]
+    paths: ["content/**", "assets/uploads/**"]
   workflow_dispatch:
 permissions:
   contents: write
   issues: write
   pages: write
+  statuses: write
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -37,6 +38,18 @@ jobs:
         if: steps.who.outputs.ok == 'yes'
         with:
           ref: main
+          fetch-depth: 0
+      # The Studio saves to its own branch. Only content and uploads are taken from it, never code.
+      - name: Take the change from the Studio
+        if: github.ref == 'refs/heads/studio'
+        run: |
+          git diff --raw --no-renames "HEAD...$GITHUB_SHA" > "$RUNNER_TEMP/changes"
+          if [ ! -s "$RUNNER_TEMP/changes" ] ||
+             grep -vP '^:\d{6} (100644|000000) \S+ \S+ [AMD]\t(content/[a-z]+\.json|assets/uploads/[a-z0-9-]+\.[a-z0-9]+)$' "$RUNNER_TEMP/changes"; then
+            echo "Only content and uploads can be changed from the Studio." > "$RUNNER_TEMP/why"; exit 1
+          fi
+          git cherry-pick -n "$GITHUB_SHA" || {
+            echo "The site was changed by someone else in the meantime. Reload the Studio and try again." > "$RUNNER_TEMP/why"; exit 1; }
       - name: Read the form
         id: form
         if: steps.who.outputs.ok == 'yes' && env.ISSUE != ''
@@ -48,18 +61,27 @@ jobs:
           if [ "$code" = 3 ]; then echo "skip=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           exit "$code"
       - name: Build, check and publish
+        shell: bash
         if: steps.who.outputs.ok == 'yes' && steps.form.outputs.skip != 'yes'
         run: |
           rm -rf tools/__pycache__
           export PYTHONDONTWRITEBYTECODE=1
-          python3 tools/build_layout.py
-          python3 tools/check.py
+          python3 tools/build_layout.py 2>&1 | tee "$RUNNER_TEMP/why"
+          python3 tools/check.py | tee "$RUNNER_TEMP/why"
           git add -A
           if git diff --cached --quiet; then echo "nothing to change"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "Publish content${ISSUE:+ from form $ISSUE}"
           git push -q origin HEAD:main
           gh api -X POST "repos/$REPO/pages/builds" --silent
+      - name: Tell the Studio
+        if: always() && github.ref == 'refs/heads/studio'
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          if [ "$RESULT" = success ]; then state=success; why="Published"; else
+            state=failure; why=$(tail -n 1 "$RUNNER_TEMP/why" 2>/dev/null | cut -c1-135); fi
+          gh api "repos/$REPO/statuses/$GITHUB_SHA" -f state="$state" -f context=studio -f description="${why:-The safety check stopped this change}" --silent
       - name: Reply on the form
         if: always() && env.ISSUE != '' && steps.who.outputs.ok == 'yes' && steps.form.outputs.skip != 'yes'
         env:

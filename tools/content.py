@@ -6,7 +6,7 @@ typed, never run. A value that breaks a rule stops the build.
 import json
 import re
 from datetime import date
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,11 +25,16 @@ SETTINGS = {
 # field: (required, longest length)
 FIELDS = {
     "news": {"title": (1, 120), "date": (1, 10), "kind": (1, 10), "text": (1, 4000), "place": (0, 120),
-             "photo": (0, 120), "photo_description": (0, 200)},
+             "photo": (0, 120), "photo_description": (0, 200), "video": (0, 120), "video_link": (0, 60),
+             "document": (0, 120), "document_title": (0, 120)},
     "testimonials": {"words": (1, 1200), "name": (1, 80), "role": (0, 120)},
     "team": {"name": (1, 80), "role": (1, 120), "group": (1, 12), "text": (1, 2000), "photo": (0, 120)},
+    "media": {"title": (1, 120), "type": (1, 10), "file": (0, 120), "video_link": (0, 60), "description": (0, 300)},
 }
-PHOTO = re.compile(r"assets/(uploads|team|photos)/[a-z0-9-]+\.webp")
+PHOTO = re.compile(r"assets/(uploads|team|photos)/[a-z0-9-]+\.(webp|jpg)")
+VIDEO = re.compile(r"assets/uploads/[a-z0-9-]+\.(mp4|webm)")
+DOCUMENT = re.compile(r"assets/uploads/[a-z0-9-]+\.(pdf|docx|xlsx|pptx)")
+YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[\w-]{11}")
 
 
 class ContentError(Exception):
@@ -72,8 +77,16 @@ def items(name):
             need(isinstance(v, str), f"{where}: {f} must be text")
             need(v.strip() or not required, f"{where}: {f} is empty")
             need(len(v) <= longest, f"{where}: {f} is longer than {longest} characters")
-        if r.get("photo"):
-            need(PHOTO.fullmatch(r["photo"]) and (ROOT / r["photo"]).is_file(), f"{where}: photo not found")
+        kinds = {"photo": PHOTO, "video": VIDEO, "document": DOCUMENT}
+        if name == "media":
+            need(r["type"].lower() in kinds and r["type"].istitle(), "type must be Photo, Video or Document")
+            need(bool(r.get("file")) != bool(r.get("video_link")), f"{where}: add one file, or one YouTube link")
+            need(not r.get("video_link") or r["type"] == "Video", f"{where}: only a video can have a YouTube link")
+            kinds = {"file": kinds[r["type"].lower()]}
+        for f, rule in kinds.items():
+            if r.get(f):
+                need(rule.fullmatch(r[f]) and (ROOT / r[f]).is_file(), f"{where}: {f} not found")
+        need(not r.get("video_link") or YOUTUBE.fullmatch(r["video_link"]), f"{where}: the video link must be a YouTube link")
     if name == "news":
         for r in rows:
             try:
@@ -83,6 +96,7 @@ def items(name):
                 raise ContentError(f"“{r['date']}” is not a date. Write it like 2027-01-31")
             need(r["kind"] in ("News", "Event"), "kind must be News or Event")
             need(not r.get("photo") or r.get("photo_description"), "a photo needs a short description")
+            need(not r.get("document") or r.get("document_title"), "a document needs a name")
     if name == "team":
         need(all(r["group"] in ("leadership", "operations") for r in rows), "group must be leadership or operations")
         need(all(r.get("photo") for r in rows if r["group"] == "leadership"), "leaders need a photo")
@@ -105,6 +119,11 @@ NO_NEWS = ('<section class="band "><div class="wrap"><div class="split top"><div
            '<li>Photo galleries</li><li>An events calendar</li><li>Opportunities for community participation</li></ul></div></div></div></section>')
 
 
+def outside(url, text):
+    return f'<a class="text-link" href="{url}" target="_blank" rel="noopener noreferrer">{text}</a>'
+
+
+# studio.js draws the same sections for the preview. Change both together; tools/test_studio.mjs compares them.
 def news():
     rows = sorted(items("news"), key=lambda r: r["date"], reverse=True)
     if not rows:
@@ -114,9 +133,46 @@ def news():
         pic = (f'<div class="pic"><img src="{r["photo"]}" alt="{escape(r["photo_description"])}" loading="lazy"></div>' if r.get("photo") else "")
         place = f" &middot; {escape(r['place'])}" if r.get("place") else ""
         out += (f'<article class="post{" has-pic" if pic else ""}">{pic}<div class="prose"><p class="post-meta">{r["kind"]} &middot; '
-                f'<time datetime="{r["date"]}">{nice_date(r["date"])}</time>{place}</p><h3>{escape(r["title"])}</h3>{paras(r["text"])}</div></article>')
+                f'<time datetime="{r["date"]}">{nice_date(r["date"])}</time>{place}</p><h3>{escape(r["title"])}</h3>{paras(r["text"])}{extras(r)}</div></article>')
     return ('<section class="band"><div class="wrap"><div class="section-top"><h2 class="h-xl">Announcements and events</h2></div>'
             f'<div class="posts">{out}</div></div></section>')
+
+
+def extras(r):
+    out = ""
+    if r.get("video"):
+        out += f'<video controls preload="metadata" src="{r["video"]}"></video>'
+    if r.get("video_link"):
+        out += f'<p>{outside(r["video_link"], "Watch the video on YouTube")}</p>'
+    if r.get("document"):
+        out += f'<p><a class="text-link" href="{r["document"]}">{escape(r["document_title"])}</a></p>'
+    return out
+
+
+def media():
+    rows = items("media")
+    if not rows:
+        return '<section class="band"><div class="wrap"><p class="lead">We haven&rsquo;t added any photos, videos or documents yet.</p></div></section>'
+    out = ""
+    for kind, heading in (("Photo", "Photos"), ("Video", "Videos"), ("Document", "Documents")):
+        cells = ""
+        for r in rows:
+            if r["type"] != kind:
+                continue
+            title = escape(r["title"])
+            about = f'<span>{escape(r["description"])}</span>' if r.get("description") else ""
+            if kind == "Photo":
+                cells += f'<figure><img src="{r["file"]}" alt="{escape(r.get("description") or r["title"])}" loading="lazy"><figcaption><b>{title}</b>{about}</figcaption></figure>'
+            elif r.get("file") and kind == "Video":
+                cells += f'<figure><video controls preload="metadata" src="{r["file"]}"></video><figcaption><b>{title}</b>{about}</figcaption></figure>'
+            elif kind == "Video":
+                cells += f'<figure><figcaption>{outside(r["video_link"], title)}{about}</figcaption></figure>'
+            else:
+                cells += f'<li><a class="text-link" href="{r["file"]}">{title}</a><i>{r["file"].rsplit(".", 1)[1].upper()}</i>{about}</li>'
+        if cells:
+            box = f'<ul class="papers">{cells}</ul>' if kind == "Document" else f'<div class="shots">{cells}</div>'
+            out += f'<section class="band"><div class="wrap"><div class="section-top"><h2 class="h-xl">{heading}</h2></div>{box}</div></section>'
+    return out
 
 
 def testimonials():
@@ -146,13 +202,52 @@ def team():
     return html
 
 
-BODIES = {"news.html": news, "testimonials.html": testimonials, "team.html": team}
+BODIES = {"news.html": news, "testimonials.html": testimonials, "team.html": team, "media.html": media}
 # Settings change only the email on the SendWave page: tools/check.py locks its payment details.
 LOCKED_PAGE = "support-donate.html"
 
 
 def tel(phone):
     return phone.replace(" ", "")
+
+
+# Words and pictures on a page, numbered in order. studio.js uses the same rule to number them.
+PIECES = re.compile(r"<!--[\s\S]*?-->|<(script|style|svg|select|textarea)\b[\s\S]*?</\1>|<[^>]+>|[^<]+")
+
+
+def edit_page(html, edits):
+    """Change numbered words and pictures. The page's code cannot be changed this way."""
+    todo = {("text" if "text" in e else "image", e.get("text", e.get("image"))): e for e in edits}
+    need(len(todo) == len(edits), "The same words were changed twice.")
+    known = json.loads(APPLIED.read_text(encoding="utf-8")).values()
+    a, b = html.index("<main"), html.rindex("</main>")
+    count, skip, out = {"text": 0, "image": 0}, False, []
+    for m in PIECES.finditer(html[a:b]):
+        s = m.group()
+        if s.startswith("<!--"):
+            skip = {"<!-- layout:content -->": True, "<!-- /layout:content -->": False}.get(s, skip)
+        elif not skip and (s.startswith("<img") or (s[0] != "<" and s.strip())):
+            kind = "image" if s[0] == "<" else "text"
+            e = todo.pop((kind, count[kind]), None)
+            count[kind] += 1
+            if e and kind == "text":
+                new = e["new"]
+                need(e["old"] == s, "This page was changed by someone else in the meantime. Reload the Studio and try again.")
+                need(isinstance(new, str) and new.strip() and len(new) <= 3000, "Words on a page cannot be empty or longer than 3,000 characters.")
+                need(all(unescape(s).count(v) == new.count(v) for v in known),
+                     "Phone numbers, the email, the address and fund goals are changed under Contact details, so every page stays the same.")
+                s = s[:len(s) - len(s.lstrip())] + escape(" ".join(new.split())) + s[len(s.rstrip()):]
+            elif e:
+                need(f' src="{e["old"]}"' in s, "This page was changed by someone else in the meantime. Reload the Studio and try again.")
+                need(PHOTO.fullmatch(e["src"]) and (ROOT / e["src"]).is_file(), "The new picture was not found.")
+                need(isinstance(e["alt"], str) and len(e["alt"]) <= 200, "The picture description is too long.")
+                w, h = int(e["width"]), int(e["height"])
+                need(0 < w <= 4000 and 0 < h <= 4000, "The picture size is wrong.")
+                s = re.sub(r' (src|alt|width|height)="[^"]*"', "", s)
+                s = f'<img src="{e["src"]}" alt="{escape(e["alt"])}" width="{w}" height="{h}"' + s[4:]
+        out.append(s)
+    need(not todo, "Some of the words you changed are no longer on the page. Reload the Studio and try again.")
+    return html[:a] + "".join(out) + html[b:]
 
 
 def swap(text, new, only=None):

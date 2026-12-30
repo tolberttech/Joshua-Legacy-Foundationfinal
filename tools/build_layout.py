@@ -67,6 +67,11 @@ PRIMARY = [
     ("News", "news.html"),
     ("Contact", "contact.html"),
 ]
+# The files page joins the menu once there is something on it
+try:
+    FILES = [("media.html", "Photos &amp; files")] if content.load("media") else []
+except content.ContentError as e:
+    sys.exit(f"Content problem: {e}")
 _links = lambda xs: [(h, n) for h, n, _ in xs]
 MENU = [
     ("Foundation", [("index.html", "Home")] + _links(ABOUT)),
@@ -75,7 +80,7 @@ MENU = [
     ("Take part", [
         ("get-involved.html", "Get involved"), ("support.html", "Support us"),
         ("news.html", "News &amp; events"), ("testimonials.html", "Testimonials"),
-        ("contact.html", "Contact us"),
+        *FILES, ("contact.html", "Contact us"),
     ]),
 ]
 # Which header button is marked for pages that sit under a panel
@@ -87,7 +92,7 @@ SECTION.update({"programs.html": "Programs", "projects.html": "Projects", "flags
 PAGES = [h for _, links in MENU for h, _ in links] + [h for h, _, _ in AREAS] + [
     "flagship.html", "addition.html", "challenge.html", "get-in-touch.html", "support-donate.html",
     "privacy.html", "404.html",
-]
+] + ([] if FILES else ["media.html"])
 
 SITE = "https://joshualegacyfoundation.org"
 EMAIL = SET["email"]
@@ -156,7 +161,7 @@ JS_FLAG = "document.documentElement.classList.add('js')"
 CSP = "; ".join((
     "default-src 'none'",
     "script-src 'self' 'sha256-" + base64.b64encode(hashlib.sha256(JS_FLAG.encode()).digest()).decode() + "'",
-    "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "media-src 'self'", "font-src 'self'",
     "connect-src https://formsubmit.co", "form-action https://formsubmit.co", "base-uri 'none'"))
 HEAD = f"""<meta http-equiv="Content-Security-Policy" content="{CSP}">
   <meta name="theme-color" content="#280068">
@@ -276,6 +281,24 @@ def rewrite(path, change):
         fh.write(html.replace("\n", "\r\n") if crlf else html)
 
 
+def page_edits():
+    """Changes to words and pictures on pages, sent by the Studio in content/edits.json."""
+    path = content.CONTENT / "edits.json"
+    if not path.exists():
+        return {}
+    edits = content.load("edits")
+    allowed = set(PAGES) - {content.LOCKED_PAGE, "404.html"}
+    content.need(isinstance(edits, dict) and set(edits) <= allowed, "One of these pages cannot be edited here.")
+    out = {}
+    for page, rows in edits.items():
+        html = (ROOT / page).read_text(encoding="utf-8")
+        try:
+            out[page] = content.edit_page(html, rows)
+        except (KeyError, TypeError, AttributeError, ValueError):
+            raise content.ContentError(f"The change to {page} could not be read.")
+    return out
+
+
 def build(page, extra):
     def change(html):
         html = content.swap(html, SET, ["email"] if page == content.LOCKED_PAGE else None)
@@ -291,8 +314,12 @@ if __name__ == "__main__":
     # Check all the content first, so a mistake never leaves the site half updated
     try:
         bodies = {page: make() for page, make in content.BODIES.items()}
+        edited = page_edits()
     except content.ContentError as e:
         sys.exit(f"Content problem: {e}")
+    for page, html in edited.items():
+        rewrite(ROOT / page, lambda _: html)
+    (content.CONTENT / "edits.json").unlink(missing_ok=True)
     for page in PAGES:
         build(page, bodies.get(page))
     rewrite(ROOT / "script.js", lambda js: content.swap(js, SET))
