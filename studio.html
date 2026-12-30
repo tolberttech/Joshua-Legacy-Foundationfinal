@@ -15,22 +15,37 @@
     <img src="assets/brand/logo.svg" alt="The Joshua Legacy Foundation" width="594" height="263">
     <h1>Studio</h1>
     <p>Update the website, see the result, then publish it.</p>
-    <form id="signin">
+    <form id="unlock" hidden>
       <input type="text" name="username" autocomplete="username" value="studio" hidden>
-      <label for="key">Your GitHub key</label>
-      <input type="password" id="key" name="password" autocomplete="current-password" required spellcheck="false">
-      <p id="gateMsg" class="msg" role="alert"></p>
-      <button class="btn" id="signinBtn">Open the Studio</button>
+      <label for="pass">Your password</label>
+      <input type="password" id="pass" name="password" autocomplete="current-password" required>
+      <p id="passMsg" class="msg" role="alert"></p>
+      <button class="btn" id="unlockBtn">Open the Studio</button>
+      <button type="button" class="link" id="forgot">I forgot it, or I have a new GitHub code</button>
     </form>
-    <details>
-      <summary>How do I get a key?</summary>
+    <form id="signin" hidden>
+      <p class="help">Do this once on each device. After that, you only need your password.</p>
+      <label for="key">1. Paste your GitHub code</label>
+      <input type="password" id="key" autocomplete="off" required spellcheck="false">
+      <input type="text" name="username" autocomplete="username" value="studio" hidden>
+      <label for="new1">2. Choose your own password</label>
+      <small class="help">At least 12 characters. Three or four words that do not belong together are strong and easy to remember.</small>
+      <input type="password" id="new1" name="new-password" autocomplete="new-password" required>
+      <label for="new2">Type the password again</label>
+      <input type="password" id="new2" autocomplete="new-password" required>
+      <p id="gateMsg" class="msg" role="alert"></p>
+      <button class="btn" id="signinBtn">Save and open the Studio</button>
+      <button type="button" class="link" id="back" hidden>Back to my password</button>
+    </form>
+    <details id="how">
+      <summary>How do I get a GitHub code?</summary>
       <ol>
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Website+Studio&amp;description=Joshua+Legacy+website&amp;target_name=tolberttech&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">this GitHub page</a> and sign in.</li>
         <li>Under Repository access, choose <b>Only select repositories</b>, then <b>Joshua-Legacy-Foundationfinal</b>.</li>
         <li>Under Permissions, set <b>Contents</b> to <b>Read and write</b>. Add nothing else.</li>
-        <li>Press Generate token, copy it and paste it here. Let your browser save it as a password.</li>
+        <li>Press Generate token, copy it and paste it here.</li>
       </ol>
-      <p>Treat the key like a password. Never send it to anyone or type it in the chat.</p>
+      <p>Never send the code or your password to anyone, and never type them in the chat.</p>
     </details>
   </main>
 
