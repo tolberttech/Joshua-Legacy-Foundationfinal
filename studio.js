@@ -246,7 +246,7 @@ function start() {
     if (/github_?pat/.test(easy)) throw Error('Do not use the GitHub code as your password.');
     if (a !== b) throw Error('The two passwords are not the same.');
   }
-  let token = store.get('studio-key'), pass = '', joining = false;
+  let token = store.get('studio-key'), pass = '', joining = null;
   store.set('studio-ai', ''); // an earlier Studio kept a key here
   let base = '', orig = {}, now = {}, edits = {}, uploads = {}, html = {};
   let page = 'index.html', device = 'wide', editing = true, spot = '';
@@ -757,10 +757,6 @@ function start() {
   }
   const chips = list => { $('chips').replaceChildren(...(list || []).map(([t, act]) => btn(t, act || (() => hear(t)), ' '))); $('log').scrollTop = $('log').scrollHeight; };
   const START = [['Add news'], ['Add a testimonial'], ['Add photos or files'], ['Change contact details'], ['Change words on a page']];
-  function modeText() {
-    joining ? working($('modeText'), 'Turning on Grandpa AI…') : $('modeText').textContent = pass ? 'Smart assistant: Grandpa AI' : 'Guided assistant';
-    $('aiBtn').textContent = pass ? 'Turn off' : 'Use Grandpa AI'; $('aiBtn').hidden = joining;
-  }
   function showFiles() {
     $('files').replaceChildren(...attached.map(p => el('span', {}, uploads[p].name, btn('Remove', () => { attached = attached.filter(x => x !== p); showFiles(); }, 'link red'))));
   }
@@ -771,6 +767,7 @@ function start() {
     if (/github_pat_|ghp_|gpa_[A-Za-z0-9]{8}|\bsk-[\w-]{16}/.test(text)) { $('text').value = ''; return say('bot bad', 'That looks like a secret key, so I did not use it. Never type a key in the chat.'); }
     attached = []; showFiles(); $('text').value = ''; chips();
     say('me', text || 'Here is a file.', files);
+    if (joining && !flow) { const note = thinking('Getting ready…'); $('sendBtn').disabled = true; await joining; note.remove(); $('sendBtn').disabled = false; }
     try { pass && !flow ? await askGrandpa(text, files) : await guided(text, files); }
     catch (e) { say('bot bad', e.message); if (flow) ask(); else chips(START); }
   }
@@ -1024,20 +1021,10 @@ ${needs}`;
       }
     }
   }
-  /* On for everyone who signs in, on every device. Turning it off is remembered on this device. */
-  const off = on => { try { if (on === undefined) return localStorage.getItem('studio-ai-off') === 'yes'; on ? localStorage.setItem('studio-ai-off', 'yes') : localStorage.removeItem('studio-ai-off'); } catch { /* private window */ } return false; };
-  async function joinGrandpa(first) {
-    if (joining || pass) return;
-    joining = true; modeText();
-    try {
-      const credit = await getPass();
-      if (!first || (credit != null && credit < 1)) say('bot', 'Grandpa AI is on.' + (credit != null ? ` Credit left: $${Number(credit).toFixed(2)}.` : '') + ' Tell me what you want to change, in your own words.');
-    } catch (e) { say('bot', e.message + ' I will guide you step by step.'); }
-    joining = false; modeText();
-  }
-  function switchGrandpa() {
-    if (!pass) { off(false); return joinGrandpa(); }
-    off(true); pass = ''; talk = []; modeText(); chips(START);
+  /* On for everyone who signs in, on every device. Without it, the guided assistant does the work. */
+  function joinGrandpa(again) {
+    joining = getPass().then(() => { if (again) { flow = null; say('bot', 'I am ready. Tell me what you want to change, in your own words.'); chips(START); } },
+      e => { say('bot', e.message + ' I will guide you step by step.'); if (!flow) chips([...START, ['Try again', () => joinGrandpa(true)]]); }).then(() => { joining = null; });
   }
 
   /* Tabs, sign-in and lock ------------------------------------------------------------------------- */
@@ -1071,10 +1058,10 @@ ${needs}`;
       const note = await load();
       store.set('studio-key', token);
       $('gate').hidden = true; $('app').hidden = false; for (const n of ['key', 'pass', 'new1', 'new2']) $(n).value = '';
-      modeText(); hint(); home(); tab('chat'); awake();
+      hint(); home(); tab('chat'); awake();
       say('bot', note + 'Hello. What would you like to change on the website?');
       chips(START);
-      if (!off()) joinGrandpa(true);
+      joinGrandpa();
       const left = Math.ceil((new Date(expires.replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 86400000);
       if (left < 15) say('bot', `The GitHub code stops working in ${left} day${left === 1 ? '' : 's'}. The owner should make a new one and put it in under Content.`);
       await changed('index.html');
@@ -1123,7 +1110,6 @@ ${needs}`;
   for (const n of ['chat', 'content', 'preview']) $('tab-' + n).onclick = () => tab(n);
   $('review').onclick = reviewSheet;
   $('lock').onclick = lock;
-  $('aiBtn').onclick = switchGrandpa;
   $('sheet').addEventListener('cancel', e => { if (busy) e.preventDefault(); });
   $('say').onsubmit = e => { e.preventDefault(); hear($('text').value); };
   $('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); hear($('text').value); } };
