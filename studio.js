@@ -257,6 +257,10 @@ function start() {
     n.append(...kids.filter(x => x != null));
     return n;
   }
+  /* While something is working: moving dots and plain words. Setting other words on the same line removes them. */
+  const dots = () => el('span', { className: 'dots', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'));
+  const working = (node, words) => node.replaceChildren(dots(), words);
+  const turning = (button, words) => { const was = button.textContent; button.disabled = true; button.replaceChildren(el('span', { className: 'ring', 'aria-hidden': 'true' }), words); return () => { button.disabled = false; button.textContent = was; }; };
   const btn = (text, onclick, className) => el('button', { type: 'button', textContent: text, onclick, className: className || 'btn' });
   const plain = s => { const t = document.createElement('textarea'); t.innerHTML = s; return tidy(t.value); };
 
@@ -456,10 +460,12 @@ function start() {
   async function drawPreview() {
     const mine = ++turn, frame = $('frame'), win = frame.contentWindow, stay = frame.dataset.page === page ? win.scrollY : 0;
     let h;
-    try { h = await compose(page); } catch (e) { $('hint').textContent = e.message; return; }
+    $('stage').classList.add('loading');
+    try { h = await compose(page); } catch (e) { if (mine === turn) $('stage').classList.remove('loading'); $('hint').textContent = e.message; return; }
     if (mine !== turn) return;
     await new Promise(ok => { frame.onload = ok; frame.srcdoc = h; });
     if (mine !== turn) return;
+    $('stage').classList.remove('loading');
     frame.dataset.page = page;
     const doc = frame.contentDocument;
     doc.head.append(Object.assign(doc.createElement('style'), { textContent:
@@ -539,7 +545,7 @@ function start() {
     };
     input.onchange = async () => {
       if (!input.files[0]) return;
-      msg.textContent = 'Preparing the file…';
+      working(msg, 'Preparing the file…');
       try { value = await addFile(input.files[0]); msg.textContent = ''; if (onpick) onpick(value); } catch (e) { msg.textContent = e.message; }
       input.value = ''; paint();
     };
@@ -617,7 +623,7 @@ function start() {
           if (typed && !/^[\w-]{20,}$/.test(typed)) throw Error('That does not look like a GitHub code. It starts with github_pat_.');
           if (old && viaShared && (!typed || typed === token)) throw Error('Paste a new GitHub code. The one in use now cannot be used again here.');
           if (!renew && !wrote.checked) throw Error('Write the password down, then tick the box.');
-          msg.textContent = 'Checking…';
+          working(msg, 'Checking…');
           const password = sameWords(renew ? now_.input.value : words.textContent);
           if (renew) await vault.unseal(password, old).catch(() => { throw Error('That is not the password everyone uses now. Check the spelling of each word.'); });
           if (typed) { token = typed; await gh(''); }
@@ -637,7 +643,7 @@ function start() {
     $('content').replaceChildren(btn('Back', home, 'link'), el('h2', { textContent: 'My password' }), el('p', { className: 'help', textContent: 'This changes the password on this device only. Use at least 12 characters.' }),
       el('div', { className: 'fields' }, el('div', {}, el('label', { htmlFor: 'p1', textContent: 'New password' }), a), el('div', {}, el('label', { htmlFor: 'p2', textContent: 'Type it again' }), b)), msg,
       btn('Change my password', async () => {
-        try { checkPassword(a.value, b.value); msg.textContent = 'Saving…'; await vault.lock(a.value, token); a.value = b.value = ''; msg.textContent = 'Your password is changed.'; } catch (e) { msg.textContent = e.message; }
+        try { checkPassword(a.value, b.value); working(msg, 'Saving…'); await vault.lock(a.value, token); a.value = b.value = ''; msg.textContent = 'Your password is changed.'; } catch (e) { msg.textContent = e.message; }
       }));
   }
   const pad = n => String(n).padStart(2, '0');
@@ -658,13 +664,14 @@ function start() {
   const wait = ms => new Promise(ok => setTimeout(ok, ms));
   let busy = false;
   /* Saves files to the "studio" branch and waits for the safety check to publish them or say why not */
-  async function send(tree, message, text) {
+  async function send(tree, message, show) {
+    show.at(0, 'Saving your changes…');
     const parent = await gh('/git/commits/' + base);
     const t = await gh('/git/trees', { method: 'POST', body: { base_tree: parent.tree.sha, tree: tree.map(x => ({ mode: '100644', type: 'blob', ...x })) } });
     const c = await gh('/git/commits', { method: 'POST', body: { message, tree: t.sha, parents: [base] } });
     try { await gh('/git/refs/heads/studio', { method: 'PATCH', body: { sha: c.sha, force: true } }); }
     catch (e) { if (![404, 422].includes(e.status)) throw e; await gh('/git/refs', { method: 'POST', body: { ref: 'refs/heads/studio', sha: c.sha } }); }
-    text.textContent = 'Checking that everything is safe and works. This takes about a minute…';
+    show.at(1, 'Checking that everything is safe and works…');
     let done;
     for (let i = 0; i < 40 && !done; i++) {
       await wait(6000);
@@ -672,16 +679,30 @@ function start() {
     }
     return done;
   }
+  /* The steps of publishing, with the time so far. The dialog cannot be closed until it ends. */
+  function progress(title) {
+    const names = ['Send your changes', 'Safety check', 'Update the website'], from = Date.now();
+    const list = el('ol', { className: 'steps' }, ...names.map(n => el('li', { textContent: n }))), now_ = el('p', { className: 'now', role: 'status' }), time = el('p', { className: 'help' });
+    const tick = () => {
+      if (!list.isConnected) return clearInterval(timer);
+      const s = Math.round((Date.now() - from) / 1000);
+      time.textContent = `${Math.floor(s / 60)}:${pad(s % 60)}  ${s < 75 ? 'This usually takes about one minute.' : 'It is taking a little longer than usual. Please wait.'} Keep this page open.`;
+    };
+    const timer = setInterval(tick, 1000);
+    sheet(el('h2', { textContent: title }), list, el('div', { className: 'track', 'aria-hidden': 'true' }, el('i')), now_, time);
+    tick();
+    return { at(step, words) { [...list.children].forEach((li, i) => { li.className = i < step ? 'done' : i === step ? 'on' : ''; i === step ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); }); now_.textContent = words; } };
+  }
   const result = (h, t, ...kids) => sheet(el('h2', { textContent: h }), el('p', { textContent: t }), el('div', { className: 'row2' }, ...kids, btn('Close', close, 'btn line')));
   async function publishAccess(content) {
-    const text = el('p', { role: 'status', textContent: 'Saving…' });
     busy = true;
-    sheet(el('h2', { textContent: 'One password for everyone' }), text);
+    const show = progress('One password for everyone');
     let good = false;
     try {
-      const done = await send([{ path: 'studio-access.json', content }], 'Studio: password for everyone', text);
+      const done = await send([{ path: 'studio-access.json', content }], 'Studio: password for everyone', show);
       good = !!done && done.state === 'success';
       if (good) {
+        show.at(2, 'Almost done…');
         await load(); changed(page);
         result('It is on', 'In about two minutes, anyone with the password can open the Studio on any device. If you replaced a GitHub code, delete the old one on GitHub now.');
       } else result('Not saved', done ? `The safety check stopped this. ${done.description}` : 'The check is taking longer than usual. Wait a few minutes, then try again.');
@@ -692,8 +713,8 @@ function start() {
   async function publish() {
     if (busy) return;
     busy = true;
-    const text = el('p', { role: 'status', textContent: 'Sending your changes…' }), title = el('h2', { textContent: 'Publishing' });
-    sheet(title, text);
+    const show = progress('Publishing');
+    show.at(0, 'Getting your changes ready…');
     try {
       const files = [], tree = [], pageEdits = {};
       for (const [p, l] of Object.entries(edits)) pageEdits[p] = Object.entries(l).map(([k, e]) => ({ [k[0] === 't' ? 'text' : 'image']: +k.slice(1), ...e }));
@@ -702,15 +723,15 @@ function start() {
       const all = JSON.stringify([now, pageEdits]);
       for (const path of Object.keys(uploads)) if (all.includes(path)) files.push(path);
       for (const [i, path] of files.entries()) {
-        text.textContent = `Uploading file ${i + 1} of ${files.length}…`;
+        show.at(0, `Uploading file ${i + 1} of ${files.length}…`);
         tree.push({ path, sha: (await gh('/git/blobs', { method: 'POST', body: { content: await base64(uploads[path].blob), encoding: 'base64' } })).sha });
       }
-      text.textContent = 'Saving…';
-      const done = await send(tree, 'Studio: ' + changes().length + ' change(s)', text);
+      const done = await send(tree, 'Studio: ' + changes().length + ' change(s)', show);
       if (!done) result('Still working', 'The check is taking longer than usual. Your draft is kept. Look at the website in a few minutes before you publish again.');
       else if (done.state !== 'success') result('Not published', `The safety check stopped this, and the website did not change. ${done.description} Your draft is still here.`);
       else {
         const seen = page;
+        show.at(2, 'Almost done…');
         await forget(); await load(); changed(seen); home();
         result('Published', 'The website shows your changes in one or two minutes.', el('a', { className: 'btn', href: seen === 'index.html' ? '/' : '/' + seen.replace('.html', ''), target: '_blank', rel: 'noopener', textContent: 'Open the page', style: 'text-decoration:none;display:inline-flex;align-items:center' }));
       }
@@ -724,6 +745,15 @@ function start() {
     const n = el('div', { className: who, textContent: text }, ...(pics || []).filter(p => kindOf(p) === 'photo').map(p => el('img', { src: address(p), alt: '' })));
     $('log').append(n); $('log').scrollTop = $('log').scrollHeight;
     return n;
+  }
+  /* A message from the assistant that is still working. The words change, so that a long wait does not look stuck. */
+  function thinking(words) {
+    const n = say('bot wait', ''), t = el('span', { textContent: words });
+    let timer;
+    const set = w => { t.textContent = w; clearTimeout(timer); timer = setTimeout(() => { t.textContent = 'Still working. Thank you for waiting…'; }, 15000); };
+    n.append(dots(), t); set(words);
+    $('log').scrollTop = $('log').scrollHeight;
+    return { set, remove() { clearTimeout(timer); n.remove(); } };
   }
   const chips = list => { $('chips').replaceChildren(...(list || []).map(([t, act]) => btn(t, act || (() => hear(t)), ' '))); $('log').scrollTop = $('log').scrollHeight; };
   const START = [['Add news'], ['Add a testimonial'], ['Add photos or files'], ['Change contact details'], ['Change words on a page']];
@@ -831,8 +861,9 @@ function start() {
   }
   async function replaceWords(from, to) {
     from = tidy(from); to = tidy(to);
-    say('bot', 'Looking through every page…');
-    const hits = await find(from);
+    const note = thinking('Looking through every page…');
+    let hits;
+    try { hits = await find(from); } finally { note.remove(); }
     const act = async h => { const at = h.is.toLowerCase().indexOf(from.toLowerCase()); await setText(h.p, h.i, h.is.slice(0, at) + to + h.is.slice(at + from.length)); };
     if (!hits.length) { say('bot', `I could not find “${from}”. Open the page in the preview and click the words instead.`); return chips(START); }
     const run = async list => { chips(); try { for (const h of list) await act(h); say('bot', `Changed on ${[...new Set(list.map(h => pageName(h.p)))].join(', ')}. It is in the draft.`); chips([['Review and publish', reviewSheet], ['See the preview', () => tab('preview')], ...START.slice(0, 2)]); } catch (e) { say('bot bad', e.message); chips(START); } };
@@ -881,6 +912,8 @@ To talk to the person, when everything is done or you need to ask something: {"s
 
 THE STEPS
 ${needs}`;
+  const DOING = { read_page: 'Reading the page…', find_words: 'Looking through every page…', read_content: 'Reading the content…', change_words: 'Changing the words…', change_picture: 'Changing the picture…',
+    save_item: 'Writing it in the draft…', remove_item: 'Taking it out of the draft…', change_details: 'Changing the details…', show_page: 'Opening the page…' };
   const CHANGES = ['change_words', 'change_picture', 'save_item', 'remove_item', 'change_details'];
   /* What Grandpa AI answered: words for the person, or steps to do. null when it cannot be read. */
   function readAnswer(answer) {
@@ -911,11 +944,12 @@ ${needs}`;
     const words = [...about, text || 'I attached this.', `(Today is ${today()}. The preview shows ${page}.)`].join('\n');
     const before = talk.length, asked = { role: 'user', content: words, pictures };
     talk.push(asked);
-    const note = say('bot', 'Working on it…');
+    const note = thinking(files.length ? 'Looking at what you sent…' : 'Reading your message…');
     let worked = false, unclear = 0, reminded = false;
     $('sendBtn').disabled = true;
     try {
       for (let i = 0; i < 16; i++) {
+        if (i) note.set(worked ? 'Checking the result…' : 'Thinking about the next step…');
         const answer = await grandpa(before), got = readAnswer(answer);
         talk.push({ role: 'assistant', content: answer || '{}' });
         if (!got) {
@@ -936,6 +970,7 @@ ${needs}`;
         }
         const results = [];
         for (const s of got.steps) {
+          note.set(DOING[s.tool] || 'Working on it…');
           try { const out = await step(s); worked = worked || CHANGES.includes(s.tool); results.push(`${s.tool}: ${out.slice(0, 13000)}${out.length > 13000 ? '\n(The rest was left out.)' : ''}`); }
           catch (e) { results.push(`${s.tool}: NOT DONE. ${e.message}`); }
         }
@@ -984,10 +1019,10 @@ ${needs}`;
     const on = btn('Turn on', async () => {
       const v = input.value.trim();
       if (!/^gpa_[A-Za-z0-9]{20,}$/.test(v)) { msg.textContent = 'A Grandpa AI key starts with gpa_. Copy the whole key.'; return; }
-      on.disabled = true; msg.textContent = 'Checking the key…';
+      const ready = turning(on, 'Checking the key…'); msg.textContent = '';
       let k;
-      try { k = await call('/key', v); } catch (e) { msg.textContent = e.message.replace('Turn it off and add it again.', 'Copy the whole key and try again.'); on.disabled = false; return; }
-      on.disabled = false;
+      try { k = await call('/key', v); } catch (e) { msg.textContent = e.message.replace('Turn it off and add it again.', 'Copy the whole key and try again.'); ready(); return; }
+      ready();
       if (k.paused) { msg.textContent = 'This key is paused. Ask the owner of Grandpa AI to turn it on.'; return; }
       if (k.credit_remaining_usd != null && k.credit_remaining_usd <= 0) { msg.textContent = 'This key has no credit left. Add credit first.'; return; }
       aiKey = v; flow = null; talk = []; store.set('studio-ai', v); modeText(); chips(); close();
@@ -1016,13 +1051,15 @@ ${needs}`;
   function lock() { if (busy) return awake(); for (const k of ['studio-key', 'studio-ai', 'studio-shared']) store.set(k, ''); location.reload(); }
   const canUnlock = () => !!(shared || vault.read());
   function gate(setup, message) {
+    $('boot').hidden = true;
     $('unlock').hidden = setup; $('signin').hidden = $('how').hidden = !setup; $('back').hidden = !canUnlock(); $('passHelp').hidden = !shared;
     $('forgot').textContent = shared ? 'I am the owner and have a GitHub code' : 'I forgot it, or I have a new GitHub code';
     $(setup ? 'gateMsg' : 'passMsg').textContent = message || '';
     $(setup ? 'key' : 'pass').focus();
   }
   async function open(ready) {
-    $('gateMsg').textContent = $('passMsg').textContent = 'Opening…'; $('signinBtn').disabled = $('unlockBtn').disabled = true;
+    $('gateMsg').textContent = $('passMsg').textContent = '';
+    const done = ['signinBtn', 'unlockBtn'].map(n => turning($(n), 'Opening the Studio…'));
     try {
       const repo = await gh('');
       if (!repo.permissions || !repo.permissions.push) throw Error('This GitHub code cannot change the website. Make a new one with Contents set to “Read and write”.');
@@ -1037,7 +1074,7 @@ ${needs}`;
       if (left < 15) say('bot', `The GitHub code stops working in ${left} day${left === 1 ? '' : 's'}. The owner should make a new one and put it in under Content.`);
       await changed('index.html');
     } catch (e) { token = ''; store.set('studio-key', ''); gate(!!ready || !canUnlock() || e.status === 401, viaShared && e.status === 401 ? 'The password is right, but the GitHub code behind it has expired. The owner needs to put in a new one below.' : e.message); viaShared = false; store.set('studio-shared', ''); }
-    $('signinBtn').disabled = $('unlockBtn').disabled = false;
+    done.forEach(f => f());
   }
   $('signin').onsubmit = e => {
     e.preventDefault();
@@ -1051,7 +1088,8 @@ ${needs}`;
   };
   $('unlock').onsubmit = async e => {
     e.preventDefault();
-    $('passMsg').textContent = 'Opening…'; $('unlockBtn').disabled = true;
+    $('passMsg').textContent = '';
+    const done = turning($('unlockBtn'), 'Checking your password…');
     try {
       const typed = $('pass').value;
       token = shared ? await vault.unseal(sameWords(typed), shared).catch(() => '') : '';
@@ -1059,8 +1097,8 @@ ${needs}`;
       store.set('studio-shared', viaShared ? 'yes' : '');
       if (!token && !vault.read()) throw Error('That password is not right. Check the spelling of each word.');
       if (!token) token = await vault.open(typed);
-    } catch (x) { $('pass').value = ''; $('unlockBtn').disabled = false; return gate(!canUnlock(), x.message); }
-    open();
+    } catch (x) { $('pass').value = ''; done(); return gate(!canUnlock(), x.message); }
+    done(); open();
   };
   for (const b of document.querySelectorAll('[data-show]')) b.onclick = () => {
     const hide = $(b.dataset.show).type === 'text';
@@ -1086,11 +1124,12 @@ ${needs}`;
   $('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); hear($('text').value); } };
   $('text').oninput = () => { $('text').style.height = 'auto'; $('text').style.height = $('text').scrollHeight + 2 + 'px'; };
   $('attach').onchange = async () => {
-    for (const file of [...$('attach').files]) { try { attached.push(await addFile(file)); } catch (e) { say('bot bad', e.message); } }
+    for (const file of [...$('attach').files]) { $('files').append(el('span', { className: 'prep', role: 'status' }, dots(), 'Preparing ' + file.name)); try { attached.push(await addFile(file)); } catch (e) { say('bot bad', e.message); } showFiles(); }
     $('attach').value = ''; showFiles(); $('text').focus();
   };
   for (const n of ['pointerdown', 'keydown']) addEventListener(n, awake, { passive: true });
   addEventListener('resize', () => { if (!$('app').hidden) { const s = ['chat', 'content', 'preview'].find(n => $('tab-' + n).getAttribute('aria-selected') === 'true'); tab(small() ? s : s === 'preview' ? 'chat' : s); fit(); } });
   if (small()) $('phone').click();
-  getShared().then(() => { gate(!canUnlock()); if (token) open(); });
+  working($('boot'), token ? 'Opening the Studio…' : 'Getting ready…');
+  getShared().then(() => token ? open() : gate(!canUnlock()));
 }
