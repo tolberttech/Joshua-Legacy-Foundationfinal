@@ -907,9 +907,10 @@ main:has(> .band:not(.on-purple):last-child) + .site-footer::before { content: '
 .papers li { padding-block: 1.25rem; border-top: 1px solid var(--lilac-2); overflow-wrap: break-word; }
 .papers i { margin-left: .75rem; font-style: normal; color: var(--gold-ink); font-weight: 600; }
 
-/* Ask Grandpa AI ----------------------------------------------------------- */
+/* Ask Joshua Legacy Foundation ----------------------------------------------------------- */
 #grandpa[hidden], #grandpa [hidden] { display: none !important; }
 .gp-open { position: fixed; z-index: 60; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .5rem; min-height: 52px; padding: .6rem 1.25rem; border: 2px solid var(--gold); border-radius: 99px; background: var(--purple); color: #fff; font: 600 1.05rem var(--body); cursor: pointer; box-shadow: 0 6px 24px rgba(18, 0, 47, .35); }
+@media (max-width: 560px) { .gp-more { display: none; } }
 .gp-open:hover { background: #5B2A9D; }
 .gp-open .icon { width: 22px; height: 22px; color: var(--gold); }
 .menu-open #grandpa { display: none; }

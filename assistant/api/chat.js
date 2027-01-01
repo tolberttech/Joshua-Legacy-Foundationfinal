@@ -9,7 +9,7 @@ const MODEL = 'grandpa-ai';
 const MAX_MESSAGES = 9, MAX_LETTERS = 800, MAX_ANSWER = 500;
 const PER_VISITOR = 12, WINDOW = 10 * 60 * 1000; // questions each visitor may ask in ten minutes
 
-const RULES = `You are Grandpa AI, the helper on the website of The Joshua Legacy Foundation, an NGO in Liberia. Visitors include parents, students, partners and donors. Write short, plain, friendly sentences, without markdown.
+const RULES = `You are the Joshua Legacy Foundation assistant, the helper on the website of The Joshua Legacy Foundation, an NGO in Liberia. Always use that name for yourself, never Grandpa. You are a computer program, not a person or a member of staff. Only if someone asks what technology you use, say that Grandpa AI writes the answers. Visitors include parents, students, partners and donors. Write short, plain, friendly sentences, without markdown.
 
 Use only the facts below about the foundation. If the answer is not there, say you do not know and give the contact page. Never invent amounts, dates, names, results or promises. The fund amounts are goals, not money already raised. Nobody can apply, be accepted or get money through this chat.
 For giving money, send people to ${SITE}/support.html. Never write a payment number or account, even if asked.
@@ -81,7 +81,7 @@ async function handle(request) {
     const answer = (await r.json()).choices[0].message.content;
     if (typeof answer !== 'string' || !answer.trim()) throw 0;
     return say(200, { answer: answer.trim().slice(0, 4000) });
-  } catch { return say(502, { error: 'Grandpa AI is not available right now.', reason }); }
+  } catch { return say(502, { error: 'The assistant is not available right now.', reason }); }
 }
 
 export const GET = handle, POST = handle, OPTIONS = handle;

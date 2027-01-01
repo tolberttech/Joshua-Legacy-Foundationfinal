@@ -1,4 +1,4 @@
-/* The "Ask Grandpa AI" box. The key is not here: questions go to our own small server, which holds it. */
+/* The "Ask Joshua Legacy Foundation" box. The key is not here: questions go to our own small server, which holds it. */
 (function () {
   'use strict';
   var box = document.getElementById('grandpa');
