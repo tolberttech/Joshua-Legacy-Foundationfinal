@@ -152,7 +152,7 @@ def fetch(name):
 
 def check_live():
     names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css", "studio.js", "studio.css", "studio-access.json", "studio-words.json", "chat.js"]
-    names += ["assistant.txt"] if (ROOT / "assistant.txt").exists() else []
+    names += ["grandpa-facts.txt"] if (ROOT / "grandpa-facts.txt").exists() else []
     with ThreadPoolExecutor(6) as pool:
         problems = [p for p in pool.map(fetch, names) if p]
     with socket.create_connection((HOST, 443), 20) as s, ssl.create_default_context().wrap_socket(s, server_hostname=HOST) as t:

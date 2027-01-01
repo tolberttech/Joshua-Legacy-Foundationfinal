@@ -29,7 +29,7 @@ function tooMany(ip) {
 let facts = '', read = 0;
 async function getFacts() {
   if (facts && Date.now() - read < 10 * 60 * 1000) return facts;
-  const r = await fetch(SITE + '/assistant.txt', { signal: AbortSignal.timeout(5000) }).catch(() => null);
+  const r = await fetch(SITE + '/grandpa-facts.txt', { signal: AbortSignal.timeout(5000) }).catch(() => null);
   if (r && r.ok) { facts = (await r.text()).slice(0, 7800); read = Date.now(); }
   return facts;
 }
