@@ -258,13 +258,13 @@ def chat(page):
     if not ASSISTANT or page in NO_CHAT:
         return ""
     starters = "".join(f"<button type=\"button\">{q}</button>" for q in (
-        "What does the foundation do?", "How can I help or partner?", "What is the Scholarship Fund?"))
+        "What does the foundation do?", "When was it founded?", "How can I help or partner?", "How do I start a small business?"))
     return f"""
   <div id="grandpa" data-address="{ASSISTANT}" hidden>
     <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel" aria-label="Ask Joshua Legacy Foundation">{icon("message")}<span>Ask Joshua Legacy<span class="gp-more"> Foundation</span></span></button>
     <section class="gp-panel" id="gp-panel" aria-label="Ask Joshua Legacy Foundation" hidden>
       <div class="gp-head"><h2>Ask Joshua Legacy Foundation</h2><button class="gp-close" type="button">Close</button></div>
-      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. I can answer questions about The Joshua Legacy Foundation.</p><div class="gp-starters">{starters}</div></div>
+      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. Ask me about The Joshua Legacy Foundation, or about school, work, health, farming or anything else you want to know.</p><div class="gp-starters">{starters}</div></div>
       <form class="gp-form"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1"></textarea><button>Send</button></form>
       <p class="gp-note">This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
     </section>
@@ -276,32 +276,47 @@ def chat_privacy():
     if not ASSISTANT:
         return ""
     return ("<h2>Ask Joshua Legacy Foundation</h2><p>If you use the chat box, your questions go through our server at Vercel to Grandpa AI (libgrandpaai.com), "
-            "which sends them to an AI company, OpenAI or Meta, to write the answers. We do not keep a copy of the chat. "
+            "which sends them to an AI company, OpenAI or Meta, to write the answers. We do not keep a copy. The chat stays in your browser tab until you close it or choose New chat. "
             "Please do not write private details in it. It is not made for children under 13. "
             "If you do not use the chat box, nothing is sent to them.</p>")
 
 
+def page_words(page, most, start="<main"):
+    """The words a visitor reads on a page, one line for each part, without the menu, buttons and closing links."""
+    text = (ROOT / page).read_text(encoding="utf-8")
+    text = text[text.index(start):text.rindex("</main>")]
+    text = re.sub(r"<(script|style|svg|nav|blockquote|form)\b.*?</\1>", " ", text, flags=re.S)
+    text = re.sub(r"</(p|h\d|li|dd|div|section|figcaption)>", "\n", re.sub(r"</dt>", ": ", text))
+    lines = [re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", line))).strip() for line in text.split("\n")]
+    out = ""
+    for line in dict.fromkeys(x for x in lines if len(x) > 2 and not x.startswith(("Home /", "“Write", "Habakkuk 2:2", "<"))):
+        if len(out) + len(line) > most:
+            break
+        out += line + "\n"
+    return out.strip()
+
+
 def facts():
-    """What Grandpa AI knows: one line for each page, and the contact details. Made again at every build, so it stays true."""
+    """What the assistant knows: every page in one line, then the words of the main pages. Made again at every build, so it stays true."""
     lines = [f"Email: {EMAIL}", f"Phones: {PHONE} and {PHONE2}", f"Address: {ADDRESS}",
              f"Goal of the Scholarship Fund: {SET['scholarship_goal']}", f"Goal of the Business Incubation Fund: {SET['incubation_goal']}", "", "PAGES"]
     for page in PAGES:
-        if page in {"404.html", "privacy.html", "support-donate.html"}:
+        if page in {"404.html", "privacy.html", "support-donate.html", "addition.html", "challenge.html", "get-in-touch.html"}:
             continue
         text = (ROOT / page).read_text(encoding="utf-8")
         title = re.search(r"<title>(.*?)</title>", text, re.S)[1].split("|")[0].strip()
         about = re.search(r'<meta name="description" content="([^"]*)"', text)
-        lines.append(f"{title} ({SITE}/{'' if page == 'index.html' else page}): {about[1] if about else ''}")
-    lines += ["", "MORE ABOUT THE FUNDS AND HOW TO HELP"]
-    for page in ("scholarship-fund.html", "incubation-fund.html", "get-involved.html"):
-        text = (ROOT / page).read_text(encoding="utf-8")
-        main = text[text.index("<main"):text.rindex("</main>")]
-        found = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p)).strip() for p in re.findall(r"<p\b[^>]*>(.*?)</p>", main, re.S)]
-        lines += [p for p in dict.fromkeys(found) if len(p) > 60][:3]
+        about = (about[1] if about else "").replace(" A program of The Joshua Legacy Foundation in Liberia.", "")
+        lines.append(f"{title} ({SITE}/{'' if page == 'index.html' else page}): {about}")
     posts = content.load("news")[:5]
     if posts:
         lines += ["", "LATEST NEWS"] + [f"{p['date']} {p['kind']}: {p['title']}" for p in posts]
-    return unescape("\n".join(lines))[:7700] + "\n"  # Grandpa AI reads at most 8,000 letters in one message
+    people = re.findall(r"<h3[^>]*>([^<]+)</h3>\s*<p[^>]*>([^<]+)</p>", (ROOT / "team.html").read_text(encoding="utf-8"))
+    lines += ["", "TEAM"] + [f"{name.strip()}: {role.strip()}" for name, role in people]
+    for page, most, start in (("corporate-profile.html", 1750, "Where it began"), ("goals.html", 1450, "<main"), ("impact.html", 420, "<main"),
+                              ("education-city.html", 450, "<main"), ("scholarship-fund.html", 550, "<main"), ("incubation-fund.html", 450, "<main"), ("get-involved.html", 420, "<main")):
+        lines += ["", page.removesuffix(".html").replace("-", " ").upper(), page_words(page, most, start)]
+    return unescape("\n".join(lines))[:12000] + "\n"  # the server sends this in two parts; see the limits there
 
 
 def from_root(html):
