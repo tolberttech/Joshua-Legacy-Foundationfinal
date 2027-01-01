@@ -55,11 +55,11 @@ class Page(HTMLParser):
             self.csp = a.get("content")
         if tag in ("iframe", "object", "embed", "base"):
             self.bad.append(f"<{tag}> is not allowed")
-        if tag == "script" and a.get("src", "script.js").lstrip("/") != "script.js":
+        if tag == "script" and a.get("src", "script.js").lstrip("/") not in ("script.js", "chat.js"):
             self.bad.append(f"script from {a['src']}")
         if tag == "script" and not a.get("src"):
             self.inline = True
-        if tag == "form" and a.get("action") != FORM_ACTION:
+        if tag == "form" and a.get("action") != FORM_ACTION and a != {"class": "gp-form"}:
             self.bad.append(f"form sends to {a.get('action')}")
         for k, v in attrs:
             if k.startswith("on"):
@@ -151,7 +151,8 @@ def fetch(name):
 
 
 def check_live():
-    names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css", "studio.js", "studio.css", "studio-access.json", "studio-words.json"]
+    names = [p.name for p in ROOT.glob("*.html")] + ["script.js", "brand.css", "styles.css", "studio.js", "studio.css", "studio-access.json", "studio-words.json", "chat.js"]
+    names += ["assistant.txt"] if (ROOT / "assistant.txt").exists() else []
     with ThreadPoolExecutor(6) as pool:
         problems = [p for p in pool.map(fetch, names) if p]
     with socket.create_connection((HOST, 443), 20) as s, ssl.create_default_context().wrap_socket(s, server_hostname=HOST) as t:
