@@ -23,7 +23,7 @@ HOST = "joshualegacyfoundation.org"
 FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
 SENDWAVE = {"Recipient Contact Number": "+231 772 257 667", "Legal Recipient Name": "John Magero"}
 JS_FLAG = "document.documentElement.classList.add('js')"
-OUTSIDE = {"https://www.sendwave.com/"}
+OUTSIDE = {"https://www.sendwave.com/", "https://tolbertinnovationhub.org/"}
 YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[\w-]{11}")
 # The Studio is the only page that may talk to GitHub and Grandpa AI
 STUDIO = "studio.html"
