@@ -159,7 +159,7 @@ def icon(name):
 
 JS_FLAG = "document.documentElement.classList.add('js')"
 # Address of the small server that holds the Grandpa AI key (assistant/api/chat.js, on Vercel). Empty means the chat box is off.
-ASSISTANT = ""
+ASSISTANT = "https://joshua-legacy-assistant.vercel.app/api/chat"
 if ASSISTANT and not re.fullmatch(r"https://[a-z0-9-]+\.vercel\.app/api/chat", ASSISTANT):
     sys.exit("ASSISTANT must be an address like https://name.vercel.app/api/chat")
 NO_CHAT = {"404.html", "support-donate.html"}

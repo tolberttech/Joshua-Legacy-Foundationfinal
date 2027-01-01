@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://joshualegacyfoundation.org/assets/brand/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <!-- layout:head -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src https://formsubmit.co; form-action https://formsubmit.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src https://formsubmit.co https://joshua-legacy-assistant.vercel.app/api/chat; form-action https://formsubmit.co; base-uri 'none'">
   <meta name="theme-color" content="#280068">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,7 +52,7 @@
 <h2>Who handles it</h2><p>A service called FormSubmit delivers form messages to our email inbox. GitHub hosts this website and may record visitors&rsquo; internet addresses for security. We do not sell your information.</p>
 <h2>Giving through SendWave</h2><p>If you give through SendWave, you deal with SendWave directly and its own privacy policy applies. We never see your card details.</p>
 <!-- layout:chat -->
-  
+  <h2>Ask Grandpa AI</h2><p>If you use the chat box, your questions go through our server at Vercel to Grandpa AI (libgrandpaai.com), which sends them to an AI company, OpenAI or Meta, to write the answers. We do not keep a copy of the chat. Please do not write private details in it. It is not made for children under 13. If you do not use the chat box, nothing is sent to them.</p>
   <!-- /layout:chat --><h2>Cookies and tracking</h2><p>This website sets no cookies of its own and uses no advertising or visitor-tracking tools.</p>
 <h2>Children and young people</h2><p>If you are under 18, please ask a parent or guardian to contact us for you.</p>
 <h2>Your choices</h2><p>You can ask us to show you, correct or delete the information you sent, to stop sending you news, or to take down your testimonial. Write to <a href="mailto:info@joshualegacyfoundation.org">info@joshualegacyfoundation.org</a>.</p>
@@ -80,6 +80,16 @@
       <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
     </div>
   </footer>
+  <div id="grandpa" data-address="https://joshua-legacy-assistant.vercel.app/api/chat" hidden>
+    <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg>Ask Grandpa AI</button>
+    <section class="gp-panel" id="gp-panel" aria-label="Ask Grandpa AI" hidden>
+      <div class="gp-head"><h2>Ask Grandpa AI</h2><button class="gp-close" type="button">Close</button></div>
+      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. I can answer questions about The Joshua Legacy Foundation.</p><div class="gp-starters"><button type="button">What does the foundation do?</button><button type="button">How can I help or partner?</button><button type="button">What is the Scholarship Fund?</button></div></div>
+      <form class="gp-form"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1"></textarea><button>Send</button></form>
+      <p class="gp-note">This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
+    </section>
+  </div>
+  <script src="chat.js" defer></script>
   <!-- /layout:footer -->
   <script src="script.js"></script>
 </body>
