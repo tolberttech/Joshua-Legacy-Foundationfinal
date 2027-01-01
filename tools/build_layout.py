@@ -249,7 +249,8 @@ def footer():
       <div class="foot-links">{cols}
         <div><h3>Contact</h3><ul><li>{ADDRESS}</li><li><a href="tel:{TEL}">{PHONE}</a></li><li><a href="tel:{TEL2}">{PHONE2}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
       </div>
-      <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
+      <div class="foot-legal"><p>&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
+      <p>Powered by <a href="https://tolbertinnovationhub.org/" target="_blank" rel="noopener">Tolbert Innovation Hub</a></p></div>
     </div>
   </footer>"""
 
