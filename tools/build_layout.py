@@ -261,9 +261,9 @@ def chat(page):
         "What does the foundation do?", "How can I help or partner?", "What is the Scholarship Fund?"))
     return f"""
   <div id="grandpa" data-address="{ASSISTANT}" hidden>
-    <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel">{icon("message")}Ask Grandpa AI</button>
-    <section class="gp-panel" id="gp-panel" aria-label="Ask Grandpa AI" hidden>
-      <div class="gp-head"><h2>Ask Grandpa AI</h2><button class="gp-close" type="button">Close</button></div>
+    <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel" aria-label="Ask Joshua Legacy Foundation">{icon("message")}<span>Ask Joshua Legacy<span class="gp-more"> Foundation</span></span></button>
+    <section class="gp-panel" id="gp-panel" aria-label="Ask Joshua Legacy Foundation" hidden>
+      <div class="gp-head"><h2>Ask Joshua Legacy Foundation</h2><button class="gp-close" type="button">Close</button></div>
       <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. I can answer questions about The Joshua Legacy Foundation.</p><div class="gp-starters">{starters}</div></div>
       <form class="gp-form"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1"></textarea><button>Send</button></form>
       <p class="gp-note">This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
@@ -275,7 +275,7 @@ def chat(page):
 def chat_privacy():
     if not ASSISTANT:
         return ""
-    return ("<h2>Ask Grandpa AI</h2><p>If you use the chat box, your questions go through our server at Vercel to Grandpa AI (libgrandpaai.com), "
+    return ("<h2>Ask Joshua Legacy Foundation</h2><p>If you use the chat box, your questions go through our server at Vercel to Grandpa AI (libgrandpaai.com), "
             "which sends them to an AI company, OpenAI or Meta, to write the answers. We do not keep a copy of the chat. "
             "Please do not write private details in it. It is not made for children under 13. "
             "If you do not use the chat box, nothing is sent to them.</p>")
