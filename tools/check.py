@@ -28,7 +28,7 @@ YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[\w-]{11}")
 # The Studio is the only page that may talk to GitHub and Grandpa AI
 STUDIO = "studio.html"
 STUDIO_CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
-              "font-src 'self'; connect-src 'self' https://api.github.com https://libgrandpaai.com; frame-src 'self'; base-uri 'none'; form-action 'none'")
+              "font-src 'self'; connect-src 'self' https://api.github.com https://joshua-legacy-assistant.vercel.app; frame-src 'self'; base-uri 'none'; form-action 'none'")
 UPLOADS = {".webp": (b"RIFF", 8), ".jpg": (b"\xff\xd8\xff", 8), ".mp4": (b"ftyp", 41), ".webm": (b"\x1a\x45\xdf\xa3", 41),
            ".pdf": (b"%PDF", 41), ".docx": (b"PK", 41), ".xlsx": (b"PK", 41), ".pptx": (b"PK", 41)}  # first bytes, most MB
 

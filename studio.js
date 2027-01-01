@@ -246,8 +246,8 @@ function start() {
     if (/github_?pat/.test(easy)) throw Error('Do not use the GitHub code as your password.');
     if (a !== b) throw Error('The two passwords are not the same.');
   }
-  let token = store.get('studio-key'), aiKey = store.get('studio-ai');
-  if (!aiKey.startsWith('gpa_')) aiKey = '';
+  let token = store.get('studio-key'), pass = '', joining = false;
+  store.set('studio-ai', ''); // an earlier Studio kept a key here
   let base = '', orig = {}, now = {}, edits = {}, uploads = {}, html = {};
   let page = 'index.html', device = 'wide', editing = true, spot = '';
 
@@ -758,8 +758,8 @@ function start() {
   const chips = list => { $('chips').replaceChildren(...(list || []).map(([t, act]) => btn(t, act || (() => hear(t)), ' '))); $('log').scrollTop = $('log').scrollHeight; };
   const START = [['Add news'], ['Add a testimonial'], ['Add photos or files'], ['Change contact details'], ['Change words on a page']];
   function modeText() {
-    $('modeText').textContent = aiKey ? 'Smart assistant: Grandpa AI' : 'Guided assistant';
-    $('aiBtn').textContent = aiKey ? 'Turn off' : 'Use Grandpa AI';
+    joining ? working($('modeText'), 'Turning on Grandpa AI…') : $('modeText').textContent = pass ? 'Smart assistant: Grandpa AI' : 'Guided assistant';
+    $('aiBtn').textContent = pass ? 'Turn off' : 'Use Grandpa AI'; $('aiBtn').hidden = joining;
   }
   function showFiles() {
     $('files').replaceChildren(...attached.map(p => el('span', {}, uploads[p].name, btn('Remove', () => { attached = attached.filter(x => x !== p); showFiles(); }, 'link red'))));
@@ -771,7 +771,7 @@ function start() {
     if (/github_pat_|ghp_|gpa_[A-Za-z0-9]{8}|\bsk-[\w-]{16}/.test(text)) { $('text').value = ''; return say('bot bad', 'That looks like a secret key, so I did not use it. Never type a key in the chat.'); }
     attached = []; showFiles(); $('text').value = ''; chips();
     say('me', text || 'Here is a file.', files);
-    try { aiKey ? await askGrandpa(text, files) : await guided(text, files); }
+    try { pass && !flow ? await askGrandpa(text, files) : await guided(text, files); }
     catch (e) { say('bot bad', e.message); if (flow) ask(); else chips(START); }
   }
 
@@ -872,7 +872,7 @@ function start() {
     chips([...hits.slice(0, 8).map(h => [`${pageName(h.p)}: ${h.is.slice(0, 40)}${h.is.length > 40 ? '…' : ''}`, () => run([h])]), ['All of them', () => run(hits)], ['None', () => chips(START)]]);
   }
 
-  /* Grandpa AI, with the person's own key. It can only change the draft; a person publishes. */
+  /* Grandpa AI, through our own small server, which holds the key (assistant/api/studio.js). It can only change the draft; a person publishes. */
   const text = (description, more) => ({ type: 'string', description, ...more });
   const tool = (name, description, properties, required) => ({ name, description, input_schema: { type: 'object', properties, required: required || Object.keys(properties) } });
   const TOOLS = [
@@ -994,46 +994,50 @@ ${needs}`;
     while (start < from && list[start].role !== 'user') start++;
     return list.slice(start).map(({ role, content, pictures }) => ({ role, content: pictures && pictures.length ? [...pictures.map(url => ({ type: 'image_url', image_url: { url } })), { type: 'text', text: content }] : content }));
   }
-  const GRANDPA = 'https://libgrandpaai.com/v1';
-  async function call(path, key, body) {
+  const SERVER = 'https://joshua-legacy-assistant.vercel.app/api/studio';
+  async function call(proof, body) {
     let r;
-    try { r = await fetch(GRANDPA + path, { method: body ? 'POST' : 'GET', referrerPolicy: 'no-referrer', headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); }
+    try { r = await fetch(SERVER, { method: 'POST', referrerPolicy: 'no-referrer', headers: { Authorization: proof, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
     catch { throw Error('Grandpa AI could not be reached. Check your internet connection and try again.'); }
     const j = await r.json().catch(() => ({}));
     if (r.ok) return j;
     const why = j.error || {};
-    throw Object.assign(Error(r.status === 401 ? 'Grandpa AI did not accept the key. Turn it off and add it again.'
-      : why.code === 'credit_used_up' ? 'The credit on this Grandpa AI key is used up. Add credit at libgrandpaai.com/get-key.html.'
+    throw Object.assign(Error(/^credit/.test(why.code) ? 'The Grandpa AI credit is used up. The owner can add more at libgrandpaai.com/get-key.html.'
       : why.message ? 'Grandpa AI: ' + String(why.message).slice(0, 300) : 'Grandpa AI is busy. Try again in a minute.'), { code: why.code });
   }
+  /* The server checks with GitHub that this person may change the website, then gives a pass for 12 hours */
+  async function getPass() {
+    const r = await call('Bearer ' + token, {});
+    if (r.paused) throw Error('The Grandpa AI key is paused. The owner needs to turn it on.');
+    if (r.credit != null && r.credit <= 0) throw Error('The Grandpa AI credit is used up. The owner can add more at libgrandpaai.com/get-key.html.');
+    pass = r.pass;
+    return r.credit;
+  }
   async function grandpa(from) {
-    const body = { model: 'grandpa-ai', max_tokens: 6000, temperature: 0.2, grandpa: { mode: 'code', language: 'english' }, messages: [{ role: 'system', content: SYSTEM }, ...recent(from)] };
+    const body = { messages: [{ role: 'system', content: SYSTEM }, ...recent(from)] };
     for (let i = 0; ; i++) {
-      try { const r = await call('/chat/completions', aiKey, body); return String(r.choices && r.choices[0] && r.choices[0].message.content || '').trim(); }
-      catch (e) { if (e.code !== 'rate_limited' || i > 2) throw e; await wait(20000); }
+      try { return (await call('Studio ' + pass, body)).answer.trim(); }
+      catch (e) {
+        if (e.code === 'pass_ended' && !i) await getPass();
+        else if (e.code !== 'rate_limited' || i > 2) throw e;
+        else await wait(20000);
+      }
     }
   }
-  function aiSheet() {
-    if (aiKey) { aiKey = ''; talk = []; store.set('studio-ai', ''); modeText(); chips(START); return; }
-    const input = el('input', { type: 'password', id: 'aikey', autocomplete: 'off', spellcheck: false }), msg = el('p', { className: 'msg', role: 'alert' });
-    const on = btn('Turn on', async () => {
-      const v = input.value.trim();
-      if (!/^gpa_[A-Za-z0-9]{20,}$/.test(v)) { msg.textContent = 'A Grandpa AI key starts with gpa_. Copy the whole key.'; return; }
-      const ready = turning(on, 'Checking the key…'); msg.textContent = '';
-      let k;
-      try { k = await call('/key', v); } catch (e) { msg.textContent = e.message.replace('Turn it off and add it again.', 'Copy the whole key and try again.'); ready(); return; }
-      ready();
-      if (k.paused) { msg.textContent = 'This key is paused. Ask the owner of Grandpa AI to turn it on.'; return; }
-      if (k.credit_remaining_usd != null && k.credit_remaining_usd <= 0) { msg.textContent = 'This key has no credit left. Add credit first.'; return; }
-      aiKey = v; flow = null; talk = []; store.set('studio-ai', v); modeText(); chips(); close();
-      say('bot', 'Grandpa AI is on.' + (k.credit_remaining_usd != null ? ` Credit left: $${Number(k.credit_remaining_usd).toFixed(2)}.` : '') + ' Tell me what you want to change, in your own words.');
-    });
-    sheet(el('h2', { textContent: 'Use Grandpa AI as your assistant' }),
-      el('p', { textContent: 'Grandpa AI understands free requests, writes text and describes photos. It needs a Grandpa AI key with credit. Every answer uses a little of that credit.' }),
-      el('p', {}, el('a', { href: 'https://libgrandpaai.com/get-key.html', target: '_blank', rel: 'noopener noreferrer', textContent: 'Get a Grandpa AI key' })),
-      el('p', { className: 'help', textContent: 'The key is kept only in this tab. Your messages and photos in the chat are sent to Grandpa AI.' }),
-      el('label', { htmlFor: 'aikey', textContent: 'Grandpa AI key' }), input, msg,
-      el('div', { className: 'row2' }, on, btn('Cancel', close, 'btn line')));
+  /* On for everyone who signs in, on every device. Turning it off is remembered on this device. */
+  const off = on => { try { if (on === undefined) return localStorage.getItem('studio-ai-off') === 'yes'; on ? localStorage.setItem('studio-ai-off', 'yes') : localStorage.removeItem('studio-ai-off'); } catch { /* private window */ } return false; };
+  async function joinGrandpa(first) {
+    if (joining || pass) return;
+    joining = true; modeText();
+    try {
+      const credit = await getPass();
+      if (!first || (credit != null && credit < 1)) say('bot', 'Grandpa AI is on.' + (credit != null ? ` Credit left: $${Number(credit).toFixed(2)}.` : '') + ' Tell me what you want to change, in your own words.');
+    } catch (e) { say('bot', e.message + ' I will guide you step by step.'); }
+    joining = false; modeText();
+  }
+  function switchGrandpa() {
+    if (!pass) { off(false); return joinGrandpa(); }
+    off(true); pass = ''; talk = []; modeText(); chips(START);
   }
 
   /* Tabs, sign-in and lock ------------------------------------------------------------------------- */
@@ -1048,7 +1052,7 @@ ${needs}`;
   }
   let idle;
   const awake = () => { clearTimeout(idle); if (token) idle = setTimeout(lock, 30 * 60000); };
-  function lock() { if (busy) return awake(); for (const k of ['studio-key', 'studio-ai', 'studio-shared']) store.set(k, ''); location.reload(); }
+  function lock() { if (busy) return awake(); for (const k of ['studio-key', 'studio-shared']) store.set(k, ''); location.reload(); }
   const canUnlock = () => !!(shared || vault.read());
   function gate(setup, message) {
     $('boot').hidden = true;
@@ -1070,6 +1074,7 @@ ${needs}`;
       modeText(); hint(); home(); tab('chat'); awake();
       say('bot', note + 'Hello. What would you like to change on the website?');
       chips(START);
+      if (!off()) joinGrandpa(true);
       const left = Math.ceil((new Date(expires.replace(' UTC', 'Z').replace(' ', 'T')) - Date.now()) / 86400000);
       if (left < 15) say('bot', `The GitHub code stops working in ${left} day${left === 1 ? '' : 's'}. The owner should make a new one and put it in under Content.`);
       await changed('index.html');
@@ -1118,7 +1123,7 @@ ${needs}`;
   for (const n of ['chat', 'content', 'preview']) $('tab-' + n).onclick = () => tab(n);
   $('review').onclick = reviewSheet;
   $('lock').onclick = lock;
-  $('aiBtn').onclick = aiSheet;
+  $('aiBtn').onclick = switchGrandpa;
   $('sheet').addEventListener('cancel', e => { if (busy) e.preventDefault(); });
   $('say').onsubmit = e => { e.preventDefault(); hear($('text').value); };
   $('text').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); hear($('text').value); } };
