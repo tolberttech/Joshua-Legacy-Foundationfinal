@@ -19,6 +19,7 @@
         <img src="assets/brand/logo.svg" alt="The Joshua Legacy Foundation" width="594" height="263">
         <h1>Studio</h1>
         <p>Update the website, see the result, then publish it.</p>
+        <p id="boot" class="boot" role="status"></p>
         <form id="unlock" hidden>
           <input type="text" name="username" autocomplete="username" value="studio" hidden>
           <label for="pass">Your password</label>
@@ -42,7 +43,7 @@
           <button class="btn" id="signinBtn">Save and open the Studio</button>
           <button type="button" class="link" id="back" hidden>Back to my password</button>
         </form>
-        <details id="how">
+        <details id="how" hidden>
           <summary>How do I get a GitHub code?</summary>
           <ol>
             <li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Website+Studio&amp;description=Joshua+Legacy+website&amp;target_name=tolberttech&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener noreferrer">this GitHub page</a> and sign in.</li>
