@@ -31,6 +31,7 @@ FIELDS = {
     "team": {"name": (1, 80), "role": (1, 120), "group": (1, 12), "text": (1, 2000), "photo": (0, 120)},
     "media": {"title": (1, 120), "type": (1, 10), "file": (0, 120), "video_link": (0, 60), "description": (0, 300)},
 }
+PICTURE = re.compile(r"assets/((uploads|team|photos)/[a-z0-9-]+\.(webp|jpg)|(brand|scene)/[a-z0-9-]+\.(webp|svg|png))")  # already on a page, so it can be put back
 PHOTO = re.compile(r"assets/(uploads|team|photos)/[a-z0-9-]+\.(webp|jpg)")
 VIDEO = re.compile(r"assets/uploads/[a-z0-9-]+\.(mp4|webm)")
 DOCUMENT = re.compile(r"assets/uploads/[a-z0-9-]+\.(pdf|docx|xlsx|pptx)")
@@ -239,7 +240,7 @@ def edit_page(html, edits):
                 s = s[:len(s) - len(s.lstrip())] + escape(" ".join(new.split())) + s[len(s.rstrip()):]
             elif e:
                 need(f' src="{e["old"]}"' in s, "This page was changed by someone else in the meantime. Reload the Studio and try again.")
-                need(PHOTO.fullmatch(e["src"]) and (ROOT / e["src"]).is_file(), "The new picture was not found.")
+                need(PICTURE.fullmatch(e["src"]) and (ROOT / e["src"]).is_file(), "The new picture was not found.")
                 need(isinstance(e["alt"], str) and len(e["alt"]) <= 200, "The picture description is too long.")
                 w, h = int(e["width"]), int(e["height"])
                 need(0 < w <= 4000 and 0 < h <= 4000, "The picture size is wrong.")

@@ -48,4 +48,6 @@ The SendWave number and recipient name, and the address that receives form messa
 
 ## Undo a change
 
-Send the form again with the correct details, or use **Remove something**. Every earlier version is kept in the repository's history.
+In the [Studio](https://joshualegacyfoundation.org/studio), write **undo** to the assistant or press **Undo this** after a change. If the change is already on the website, open **Content**, then **Undo the last published change**. The earlier words and pictures go back in the draft, and you publish them again. You do not need the old photo.
+
+With the forms, send the form again with the correct details, or use **Remove something**. Every earlier version is kept in the repository's history.
