@@ -4,6 +4,11 @@
   var EMAIL = 'info@joshualegacyfoundation.org';
   var $ = function (id) { return document.getElementById(id); };
 
+  /* An old link that ends in .html shows the short address */
+  if (/^http/.test(location.protocol) && /\.html$/.test(location.pathname)) {
+    history.replaceState(history.state, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash);
+  }
+
   /* Menu --------------------------------------------------------------- */
   var menu = $('navDrawer'), openBtn = $('menuToggleBtn'), closeBtn = $('drawerCloseBtn');
   function setMenu(open) {
@@ -54,7 +59,7 @@
     addEventListener('pageshow', function () { openPanel(null); });
   }
 
-  /* A link such as contact.html?subject=program-info&about=Science fills in the form */
+  /* A link such as contact?subject=program-info&about=Science fills in the form */
   var ask = new URLSearchParams(location.search), subject = $('subject'), message = $('message');
   if (subject && ask.get('subject')) {
     subject.value = ask.get('subject');

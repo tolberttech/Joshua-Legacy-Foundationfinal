@@ -6,39 +6,39 @@ Goal of the Business Incubation Fund: USD 350 million
 
 PAGES
 The Joshua Legacy Foundation (https://joshualegacyfoundation.org/): The Joshua Legacy Foundation’s mission is to build educated, culturally confident, economically empowered and sustainable wholesome functioning communities across Liberia.
-About us (https://joshualegacyfoundation.org/about.html): Our story, vision, mission, biblical foundation, values, approach, leadership and governance.
-Corporate profile (https://joshualegacyfoundation.org/corporate-profile.html): Who The Joshua Legacy Foundation is: mission, values, STEMACH, flagship proposals, governance, partners and how results will be measured.
-Our team (https://joshualegacyfoundation.org/team.html): The leadership, advisors and board of The Joshua Legacy Foundation.
-Our goals (https://joshualegacyfoundation.org/goals.html): The goals and 2035 roadmap of The Joshua Legacy Foundation, and how success will be measured.
-Our impact (https://joshualegacyfoundation.org/impact.html): What The Joshua Legacy Foundation plans to change in Liberia, and how its work will grow to all 15 counties.
-Youth pathways (https://joshualegacyfoundation.org/stories.html): How The Joshua Legacy Foundation will help young Liberians move from struggle to leadership.
-Programs (https://joshualegacyfoundation.org/programs.html): Eight programs that join science, skills and leadership with Liberian culture. See what each one covers and who it is for.
-STEMACH Enlightenment Education Institution (https://joshualegacyfoundation.org/stemach.html): STEMACH joins science, technology, engineering and mathematics with art, culture and heritage for young Liberians.
-Heritage Community Development (https://joshualegacyfoundation.org/heritage.html): Festivals, oral history, traditional skills and community heritage centers across Liberia.
-Culture and heritage (https://joshualegacyfoundation.org/culture.html): 
-Community Transformation (https://joshualegacyfoundation.org/community.html): Health outreach, social welfare support and community leadership training in Liberia.
-Projects (https://joshualegacyfoundation.org/projects.html): The projects The Joshua Legacy Foundation is working to build across Liberia.
-Education City (https://joshualegacyfoundation.org/education-city.html): A proposed 5,000-acre campus where Liberians can learn, create, do business and live.
-Scholarship Fund (https://joshualegacyfoundation.org/scholarship-fund.html): A lasting fund to help talented but underserved students across Liberia get an education.
-Entrepreneurship Business Incubation Fund (https://joshualegacyfoundation.org/incubation-fund.html): A fund to help Liberian graduates start and grow their own businesses.
-Smart Growth Communities (https://joshualegacyfoundation.org/smart-growth.html): Model communities where good infrastructure and local enterprise support each other.
-Performing Arts Network (https://joshualegacyfoundation.org/performing-arts.html): Bringing Liberian performers, teachers and audiences together, at home and abroad.
-Liberia Identity Project (https://joshualegacyfoundation.org/identity-project.html): A project to restore Liberia’s identity and unity through culture, art, heritage, tradition and history.
-Get involved (https://joshualegacyfoundation.org/get-involved.html): Volunteer, mentor, intern or partner with The Joshua Legacy Foundation in Liberia.
-Support us (https://joshualegacyfoundation.org/support.html): Help build the USD 200 million Scholarship Fund and the USD 350 million Entrepreneurship Business Incubation Fund for Liberia.
-News & Events (https://joshualegacyfoundation.org/news.html): News, events and community stories from The Joshua Legacy Foundation.
-Testimonials (https://joshualegacyfoundation.org/testimonials.html): Share your experience of The Joshua Legacy Foundation in your own words.
-Contact us (https://joshualegacyfoundation.org/contact.html): Contact The Joshua Legacy Foundation in Bentolcity, Liberia by phone, email or message.
-Science & Environment (https://joshualegacyfoundation.org/program-science.html): Science that solves problems close to home, from clean water to healthy soil.
-Technology & Digital Literacy (https://joshualegacyfoundation.org/program-technology.html): From first computer skills to coding, apps and online business.
-Engineering & Innovation (https://joshualegacyfoundation.org/program-engineering.html): Training young people to design, build and repair what their communities depend on.
-Leadership & Civic Education (https://joshualegacyfoundation.org/program-leadership.html): Preparing community, business and national leaders who serve.
-Arts, Culture & Heritage (https://joshualegacyfoundation.org/program-arts.html): Music, dance, craft and story, treated as identity and as livelihood.
-Life Skills & Entrepreneurship (https://joshualegacyfoundation.org/program-life-skills.html): Practical skills for work, money and relationships, and the confidence to start a business.
-Healthcare & Community Wellness (https://joshualegacyfoundation.org/program-health.html): Helping families and communities prevent illness and stay well.
-Spiritual & Moral Formation (https://joshualegacyfoundation.org/program-moral-formation.html): Character, faith and purpose, so that skills are used well.
-Flagship Initiatives (https://joshualegacyfoundation.org/flagship.html): Education City, the Scholarship Fund, the Business Incubation Fund, Smart Growth Communities and the Performing Arts Network.
-Photos & files (https://joshualegacyfoundation.org/media.html): Photos, videos and documents from The Joshua Legacy Foundation.
+About us (https://joshualegacyfoundation.org/about): Our story, vision, mission, biblical foundation, values, approach, leadership and governance.
+Corporate profile (https://joshualegacyfoundation.org/corporate-profile): Who The Joshua Legacy Foundation is: mission, values, STEMACH, flagship proposals, governance, partners and how results will be measured.
+Our team (https://joshualegacyfoundation.org/team): The leadership, advisors and board of The Joshua Legacy Foundation.
+Our goals (https://joshualegacyfoundation.org/goals): The goals and 2035 roadmap of The Joshua Legacy Foundation, and how success will be measured.
+Our impact (https://joshualegacyfoundation.org/impact): What The Joshua Legacy Foundation plans to change in Liberia, and how its work will grow to all 15 counties.
+Youth pathways (https://joshualegacyfoundation.org/stories): How The Joshua Legacy Foundation will help young Liberians move from struggle to leadership.
+Programs (https://joshualegacyfoundation.org/programs): Eight programs that join science, skills and leadership with Liberian culture. See what each one covers and who it is for.
+STEMACH Enlightenment Education Institution (https://joshualegacyfoundation.org/stemach): STEMACH joins science, technology, engineering and mathematics with art, culture and heritage for young Liberians.
+Heritage Community Development (https://joshualegacyfoundation.org/heritage): Festivals, oral history, traditional skills and community heritage centers across Liberia.
+Culture and heritage (https://joshualegacyfoundation.org/culture): 
+Community Transformation (https://joshualegacyfoundation.org/community): Health outreach, social welfare support and community leadership training in Liberia.
+Projects (https://joshualegacyfoundation.org/projects): The projects The Joshua Legacy Foundation is working to build across Liberia.
+Education City (https://joshualegacyfoundation.org/education-city): A proposed 5,000-acre campus where Liberians can learn, create, do business and live.
+Scholarship Fund (https://joshualegacyfoundation.org/scholarship-fund): A lasting fund to help talented but underserved students across Liberia get an education.
+Entrepreneurship Business Incubation Fund (https://joshualegacyfoundation.org/incubation-fund): A fund to help Liberian graduates start and grow their own businesses.
+Smart Growth Communities (https://joshualegacyfoundation.org/smart-growth): Model communities where good infrastructure and local enterprise support each other.
+Performing Arts Network (https://joshualegacyfoundation.org/performing-arts): Bringing Liberian performers, teachers and audiences together, at home and abroad.
+Liberia Identity Project (https://joshualegacyfoundation.org/identity-project): A project to restore Liberia’s identity and unity through culture, art, heritage, tradition and history.
+Get involved (https://joshualegacyfoundation.org/get-involved): Volunteer, mentor, intern or partner with The Joshua Legacy Foundation in Liberia.
+Support us (https://joshualegacyfoundation.org/support): Help build the USD 200 million Scholarship Fund and the USD 350 million Entrepreneurship Business Incubation Fund for Liberia.
+News & Events (https://joshualegacyfoundation.org/news): News, events and community stories from The Joshua Legacy Foundation.
+Testimonials (https://joshualegacyfoundation.org/testimonials): Share your experience of The Joshua Legacy Foundation in your own words.
+Contact us (https://joshualegacyfoundation.org/contact): Contact The Joshua Legacy Foundation in Bentolcity, Liberia by phone, email or message.
+Science & Environment (https://joshualegacyfoundation.org/program-science): Science that solves problems close to home, from clean water to healthy soil.
+Technology & Digital Literacy (https://joshualegacyfoundation.org/program-technology): From first computer skills to coding, apps and online business.
+Engineering & Innovation (https://joshualegacyfoundation.org/program-engineering): Training young people to design, build and repair what their communities depend on.
+Leadership & Civic Education (https://joshualegacyfoundation.org/program-leadership): Preparing community, business and national leaders who serve.
+Arts, Culture & Heritage (https://joshualegacyfoundation.org/program-arts): Music, dance, craft and story, treated as identity and as livelihood.
+Life Skills & Entrepreneurship (https://joshualegacyfoundation.org/program-life-skills): Practical skills for work, money and relationships, and the confidence to start a business.
+Healthcare & Community Wellness (https://joshualegacyfoundation.org/program-health): Helping families and communities prevent illness and stay well.
+Spiritual & Moral Formation (https://joshualegacyfoundation.org/program-moral-formation): Character, faith and purpose, so that skills are used well.
+Flagship Initiatives (https://joshualegacyfoundation.org/flagship): Education City, the Scholarship Fund, the Business Incubation Fund, Smart Growth Communities and the Performing Arts Network.
+Photos & files (https://joshualegacyfoundation.org/media): Photos, videos and documents from The Joshua Legacy Foundation.
 
 TEAM
 Winston A. Tolbert: Founder & Executive Director

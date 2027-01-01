@@ -2,7 +2,7 @@
 
 ## The Studio
 
-Open <https://joshualegacyfoundation.org/studio.html>. Change the site by chat, with forms, or by clicking words and pictures in the preview. Nothing is public until you press **Publish now** and the safety check passes.
+Open <https://joshualegacyfoundation.org/studio>. Change the site by chat, with forms, or by clicking words and pictures in the preview. Nothing is public until you press **Publish now** and the safety check passes.
 
 1. The first time on each device, press **How do I get a GitHub code?** and follow the four steps. Paste the code and choose your own password. After that you only need the password.
 2. Make your changes. They are a draft on your device until you publish.

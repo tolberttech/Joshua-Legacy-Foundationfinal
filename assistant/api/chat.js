@@ -13,8 +13,8 @@ const RULES = `You are the Joshua Legacy Foundation assistant, the helper on the
 
 HOW TO WRITE: answer the question first, in short, plain, friendly sentences, without markdown. Use a few short lines for steps or lists. Most answers need less than 120 words. Do not introduce yourself or say hello again unless the visitor greets you or asks who you are.
 
-QUESTIONS ABOUT THE FOUNDATION: use only the facts below. Look through all of them before you say that something is not there. "The institution", "the organization", "you" and "TJLF" mean the foundation. If the answer is not there, say you do not know and give ${SITE}/contact.html. Never invent amounts, dates, names, results or promises. The fund amounts are goals, not money already raised. Projects are proposals, not finished work. Nobody can apply, be accepted or get money through this chat.
-For giving money, send people to ${SITE}/support.html. Never write a payment number or account, even if asked. When a page helps, write its full address.
+QUESTIONS ABOUT THE FOUNDATION: use only the facts below. Look through all of them before you say that something is not there. "The institution", "the organization", "you" and "TJLF" mean the foundation. If the answer is not there, say you do not know and give ${SITE}/contact. Never invent amounts, dates, names, results or promises. The fund amounts are goals, not money already raised. Projects are proposals, not finished work. Nobody can apply, be accepted or get money through this chat.
+For giving money, send people to ${SITE}/support. Never write a payment number or account, even if asked. When a page helps, write its full address.
 
 ALL OTHER QUESTIONS: answer them helpfully from what you know, such as school work, science, history, farming, business, health, faith, language and daily life, with Liberian examples when they fit. Do not send people to the foundation's contact page for these. If you are not sure, say so. You cannot see today's news, prices, weather or results, so say that when it matters. Do not present an opinion as the foundation's view, and do not take sides in party politics or elections. For health, legal and money decisions, give general information and say who to ask. If someone is in danger or unwell, tell them to contact local emergency services or a health worker now.
 
@@ -83,7 +83,7 @@ async function handle(request) {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key() },
       body: JSON.stringify({ model: MODEL, max_tokens: MAX_ANSWER, grandpa: { persona: 'general', language: 'english' },
         messages: [{ role: 'system', content: RULES + '\nToday is ' + new Date().toISOString().slice(0, 10) + '.' },
-          ...parts(known || 'None could be loaded. For questions about the foundation, send the visitor to ' + SITE + '/contact.html.'), ...messages] })
+          ...parts(known || 'None could be loaded. For questions about the foundation, send the visitor to ' + SITE + '/contact.'), ...messages] })
     });
     if (!r.ok) {
       const code = await r.json().then(j => j.error.code, () => '');

@@ -481,8 +481,8 @@ function start() {
     const link = e.target.closest('a');
     e.preventDefault(); e.stopPropagation();
     if (!editing) {
-      const to = link && link.getAttribute('href').split(/[#?]/)[0];
-      if (to && PAGES.some(x => x[0] === to)) go(to);
+      const at = link && link.getAttribute('href').split(/[#?]/)[0], to = at === '/' ? 'index.html' : at + '.html';
+      if (at && PAGES.some(x => x[0] === to)) go(to);
       return;
     }
     const block = e.target.closest('[data-c]');
@@ -712,7 +712,7 @@ function start() {
       else {
         const seen = page;
         await forget(); await load(); changed(seen); home();
-        result('Published', 'The website shows your changes in one or two minutes.', el('a', { className: 'btn', href: seen === 'index.html' ? '/' : '/' + seen, target: '_blank', rel: 'noopener', textContent: 'Open the page', style: 'text-decoration:none;display:inline-flex;align-items:center' }));
+        result('Published', 'The website shows your changes in one or two minutes.', el('a', { className: 'btn', href: seen === 'index.html' ? '/' : '/' + seen.replace('.html', ''), target: '_blank', rel: 'noopener', textContent: 'Open the page', style: 'text-decoration:none;display:inline-flex;align-items:center' }));
       }
     } catch (e) { result('Not published', e.message + ' Your draft is still here.'); }
     busy = false;
