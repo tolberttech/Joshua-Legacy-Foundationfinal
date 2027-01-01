@@ -307,7 +307,7 @@ def facts():
         title = re.search(r"<title>(.*?)</title>", text, re.S)[1].split("|")[0].strip()
         about = re.search(r'<meta name="description" content="([^"]*)"', text)
         about = (about[1] if about else "").replace(" A program of The Joshua Legacy Foundation in Liberia.", "")
-        lines.append(f"{title} ({SITE}/{'' if page == 'index.html' else page}): {about}")
+        lines.append(f"{title} ({SITE}/{'' if page == 'index.html' else page.removesuffix('.html')}): {about}")
     posts = content.load("news")[:5]
     if posts:
         lines += ["", "LATEST NEWS"] + [f"{p['date']} {p['kind']}: {p['title']}" for p in posts]
@@ -324,10 +324,22 @@ def from_root(html):
     return re.sub(r'((?:href|src)=")(?![#/]|[a-z]+:)', r"\1/", html)
 
 
+def clean(html):
+    """Addresses without .html: about.html is shown and linked as about. The files keep their names, and old links still work."""
+    def short(m):
+        start, name = m[1], m[2]
+        if name + ".html" not in PAGES:
+            return m[0]
+        if name == "index":
+            return start if start.endswith("/") else start + "/"
+        return start + name
+    return re.sub(rf'((?:href|content)="(?:{re.escape(SITE)}/|/)?)([a-z0-9-]+)\.html(?=["?#])', short, html)
+
+
 def sitemap():
     pages = [h for _, links in MENU for h, _ in links] + [h for h, _, _ in AREAS] + [
         "flagship.html", "support-donate.html", "privacy.html"]
-    urls = "".join(f"  <url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>\n" for p in pages)
+    urls = "".join(f"  <url><loc>{SITE}/{'' if p == 'index.html' else p.removesuffix('.html')}</loc></url>\n" for p in pages)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + urls + "</urlset>\n")
 
@@ -379,7 +391,7 @@ def build(page, extra):
             html = put(html, "chat", chat_privacy())
         if extra is not None:
             html = put(html, "content", extra)
-        return from_root(html) if page == "404.html" else html
+        return clean(from_root(html) if page == "404.html" else html)
     rewrite(ROOT / page, change)
 
 

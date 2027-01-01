@@ -153,7 +153,7 @@ if __name__ == "__main__":
         if not form:
             sys.exit(3)
         page, what = apply(form, values)
-        print(f"Done. {what}. It appears in a minute or two: https://joshualegacyfoundation.org/{page}")
+        print(f"Done. {what}. It appears in a minute or two: https://joshualegacyfoundation.org/{page.removesuffix('.html')}")
     except ContentError as e:
         print(f"Not published, and nothing on the site changed. {e}\n\nPlease open a new form with this corrected.")
         sys.exit(1)

@@ -6,7 +6,7 @@
   var $ = function (q) { return box.querySelector(q); };
   var open = $('.gp-open'), panel = $('.gp-panel'), log = $('.gp-log'), form = $('form'), text = $('textarea'), send = form.querySelector('button');
   var first = log.innerHTML, talk = [], busy = false, round = 0;
-  var CONTACT = 'https://joshualegacyfoundation.org/contact.html';
+  var CONTACT = 'https://joshualegacyfoundation.org/contact';
   box.hidden = false;
   panel.tabIndex = -1;
 
@@ -37,7 +37,7 @@
   function add(who, words) {
     var p = document.createElement('p');
     p.className = who;
-    words.replace(/\*\*|^#+ /gm, '').split(/(https:\/\/(?:www\.)?joshualegacyfoundation\.org(?:\/(?:[\w-]+\.html)?)?)/).forEach(function (part, i) {
+    words.replace(/\*\*|^#+ /gm, '').split(/(https:\/\/(?:www\.)?joshualegacyfoundation\.org(?:\/(?:[\w-]+(?:\.html)?)?)?)/).forEach(function (part, i) {
       if (i % 2) { var a = document.createElement('a'); a.href = part; a.textContent = part.replace(/^https:\/\/(www\.)?/, ''); p.appendChild(a); }
       else p.appendChild(document.createTextNode(part));
     });

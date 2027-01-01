@@ -124,6 +124,8 @@ def check_files():
                 continue
             target, _, anchor = link.partition("#")
             target = target.split("?")[0].lstrip("/") or ("index.html" if link.startswith("/") else name)
+            if "." not in target:  # the address of a page, such as about
+                target += ".html"
             if not (ROOT / target).is_file():
                 problems.append(f"{name}: broken link {link}")
             elif anchor and target in pages and anchor not in pages[target].ids:
