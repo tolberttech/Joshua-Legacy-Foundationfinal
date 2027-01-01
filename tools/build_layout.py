@@ -9,6 +9,7 @@ between <!-- layout:NAME --> and <!-- /layout:NAME --> is replaced on each run.
 import base64
 import hashlib
 import re
+from html import unescape
 import sys
 from pathlib import Path
 
@@ -157,12 +158,17 @@ def icon(name):
 
 
 JS_FLAG = "document.documentElement.classList.add('js')"
+# Address of the small server that holds the Grandpa AI key (assistant/api/chat.js, on Vercel). Empty means the chat box is off.
+ASSISTANT = ""
+if ASSISTANT and not re.fullmatch(r"https://[a-z0-9-]+\.vercel\.app/api/chat", ASSISTANT):
+    sys.exit("ASSISTANT must be an address like https://name.vercel.app/api/chat")
+NO_CHAT = {"404.html", "support-donate.html"}
 # What the browser may load. Anything else, such as a script slipped into a page, is refused.
 CSP = "; ".join((
     "default-src 'none'",
     "script-src 'self' 'sha256-" + base64.b64encode(hashlib.sha256(JS_FLAG.encode()).digest()).decode() + "'",
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "media-src 'self'", "font-src 'self'",
-    "connect-src https://formsubmit.co", "form-action https://formsubmit.co", "base-uri 'none'"))
+    "connect-src https://formsubmit.co" + (" " + ASSISTANT if ASSISTANT else ""), "form-action https://formsubmit.co", "base-uri 'none'"))
 HEAD = f"""<meta http-equiv="Content-Security-Policy" content="{CSP}">
   <meta name="theme-color" content="#280068">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
@@ -248,6 +254,56 @@ def footer():
   </footer>"""
 
 
+def chat(page):
+    if not ASSISTANT or page in NO_CHAT:
+        return ""
+    starters = "".join(f"<button type=\"button\">{q}</button>" for q in (
+        "What does the foundation do?", "How can I help or partner?", "What is the Scholarship Fund?"))
+    return f"""
+  <div id="grandpa" data-address="{ASSISTANT}" hidden>
+    <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel">{icon("message")}Ask Grandpa AI</button>
+    <section class="gp-panel" id="gp-panel" aria-label="Ask Grandpa AI" hidden>
+      <div class="gp-head"><h2>Ask Grandpa AI</h2><button class="gp-close" type="button">Close</button></div>
+      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. I can answer questions about The Joshua Legacy Foundation.</p><div class="gp-starters">{starters}</div></div>
+      <form class="gp-form"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1"></textarea><button>Send</button></form>
+      <p class="gp-note">This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
+    </section>
+  </div>
+  <script src="chat.js" defer></script>"""
+
+
+def chat_privacy():
+    if not ASSISTANT:
+        return ""
+    return ("<h2>Ask Grandpa AI</h2><p>If you use the chat box, your questions go through our server at Vercel to Grandpa AI (libgrandpaai.com), "
+            "which sends them to an AI company, OpenAI or Meta, to write the answers. We do not keep a copy of the chat. "
+            "Please do not write private details in it. It is not made for children under 13. "
+            "If you do not use the chat box, nothing is sent to them.</p>")
+
+
+def facts():
+    """What Grandpa AI knows: one line for each page, and the contact details. Made again at every build, so it stays true."""
+    lines = [f"Email: {EMAIL}", f"Phones: {PHONE} and {PHONE2}", f"Address: {ADDRESS}",
+             f"Goal of the Scholarship Fund: {SET['scholarship_goal']}", f"Goal of the Business Incubation Fund: {SET['incubation_goal']}", "", "PAGES"]
+    for page in PAGES:
+        if page in {"404.html", "privacy.html", "support-donate.html"}:
+            continue
+        text = (ROOT / page).read_text(encoding="utf-8")
+        title = re.search(r"<title>(.*?)</title>", text, re.S)[1].split("|")[0].strip()
+        about = re.search(r'<meta name="description" content="([^"]*)"', text)
+        lines.append(f"{title} ({SITE}/{'' if page == 'index.html' else page}): {about[1] if about else ''}")
+    lines += ["", "MORE ABOUT THE FUNDS AND HOW TO HELP"]
+    for page in ("scholarship-fund.html", "incubation-fund.html", "get-involved.html"):
+        text = (ROOT / page).read_text(encoding="utf-8")
+        main = text[text.index("<main"):text.rindex("</main>")]
+        found = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p)).strip() for p in re.findall(r"<p\b[^>]*>(.*?)</p>", main, re.S)]
+        lines += [p for p in dict.fromkeys(found) if len(p) > 60][:3]
+    posts = content.load("news")[:5]
+    if posts:
+        lines += ["", "LATEST NEWS"] + [f"{p['date']} {p['kind']}: {p['title']}" for p in posts]
+    return unescape("\n".join(lines))[:7700] + "\n"  # Grandpa AI reads at most 8,000 letters in one message
+
+
 def from_root(html):
     """404.html is served at any address, so its links must start at the site root."""
     return re.sub(r'((?:href|src)=")(?![#/]|[a-z]+:)', r"\1/", html)
@@ -302,8 +358,10 @@ def page_edits():
 def build(page, extra):
     def change(html):
         html = content.swap(html, SET, ["email"] if page == content.LOCKED_PAGE else None)
-        for name, body in (("head", HEAD), ("sprite", sprite()), ("header", header(page)), ("footer", footer())):
+        for name, body in (("head", HEAD), ("sprite", sprite()), ("header", header(page)), ("footer", footer() + chat(page))):
             html = put(html, name, body)
+        if page == "privacy.html":
+            html = put(html, "chat", chat_privacy())
         if extra is not None:
             html = put(html, "content", extra)
         return from_root(html) if page == "404.html" else html
@@ -324,5 +382,7 @@ if __name__ == "__main__":
         build(page, bodies.get(page))
     rewrite(ROOT / "script.js", lambda js: content.swap(js, SET))
     (ROOT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
+    if ASSISTANT:
+        (ROOT / "assistant.txt").write_text(facts(), encoding="utf-8")
     content.mark_applied(SET)
     print("updated", len(PAGES), "pages")

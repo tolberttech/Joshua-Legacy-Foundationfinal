@@ -1,2 +1,2 @@
 # GitHub Pages: working files that visitors do not need
-exclude: [README.md, EDITING.md, tools, content, fix_ngo_context.ps1, styles-culture.css]
+exclude: [README.md, EDITING.md, assistant, tools, content, fix_ngo_context.ps1, styles-culture.css]
