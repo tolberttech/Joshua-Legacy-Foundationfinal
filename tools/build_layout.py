@@ -103,6 +103,8 @@ ADDRESS, TOWN = content.escape(SET["address"]), content.escape(SET["town"])
 FORM_ACTION = "https://formsubmit.co/tolbertinnovationhub@gmail.com"
 
 ICONS = {
+    "stop": '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+    "down": '<path d="M12 5v14M6 13l6 6 6-6"/>',
     "chevron": '<path d="m6 9 6 6 6-6"/>',
     "arrow-right": '<path d="M5 12h14M13 5l7 7-7 7"/>',
     "arrow-left": '<path d="M19 12H5M11 19l-7-7 7-7"/>',
@@ -258,16 +260,16 @@ def footer():
 def chat(page):
     if not ASSISTANT or page in NO_CHAT:
         return ""
-    starters = "".join(f"<button type=\"button\">{q}</button>" for q in (
+    starters = "".join(f"<button type=\"button\"><span>{q}</span>{icon('arrow-right')}</button>" for q in (
         "What does the foundation do?", "When was it founded?", "How can I help or partner?", "How do I start a small business?"))
     return f"""
   <div id="grandpa" data-address="{ASSISTANT}" hidden>
     <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel" aria-label="Ask Joshua Legacy Foundation">{icon("message")}<span>Ask Joshua Legacy<span class="gp-more"> Foundation</span></span></button>
     <section class="gp-panel" id="gp-panel" aria-label="Ask Joshua Legacy Foundation" hidden>
-      <div class="gp-head"><h2>Ask Joshua Legacy Foundation</h2><button class="gp-close" type="button">Close</button></div>
-      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. Ask me about The Joshua Legacy Foundation, or about school, work, health, farming or anything else you want to know.</p><div class="gp-starters">{starters}</div></div>
-      <form class="gp-form"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1"></textarea><button>Send</button></form>
-      <p class="gp-note">This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
+      <div class="gp-head"><img src="assets/brand/mark-reversed.svg" alt="" width="40" height="40"><h2>Ask Joshua Legacy</h2><button class="gp-new" type="button" hidden>New chat</button><button class="gp-close" type="button" aria-label="Close the chat">{icon("x")}</button></div>
+      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><div class="gp-hello"><div class="gp-sky"><p class="gp-hi">Hello. What would you like to know?</p><p>Ask about the foundation, or about school, work, health, farming or anything else.</p></div><div class="gp-starters">{starters}</div></div></div>
+      <form class="gp-form"><button class="gp-down" type="button" aria-label="Go to the newest message" hidden>{icon("down")}</button><div class="gp-field"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1" enterkeyhint="send"></textarea><button class="gp-send" aria-label="Send">{icon("send")}{icon("stop")}</button></div></form>
+      <p class="gp-note"><span class="gp-left" role="status"></span>This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
     </section>
   </div>
   <script src="chat.js" defer></script>"""
