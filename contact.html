@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://joshualegacyfoundation.org/assets/brand/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <!-- layout:head -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src https://formsubmit.co; form-action https://formsubmit.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src https://formsubmit.co https://joshua-legacy-assistant.vercel.app/api/chat; form-action https://formsubmit.co; base-uri 'none'">
   <meta name="theme-color" content="#280068">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,6 +71,16 @@
       <p class="foot-legal">&copy; <span id="footerYear">2026</span> The Joshua Legacy Foundation. Registered NGO, Liberia. <a href="privacy.html">Privacy policy</a></p>
     </div>
   </footer>
+  <div id="grandpa" data-address="https://joshua-legacy-assistant.vercel.app/api/chat" hidden>
+    <button class="gp-open" type="button" aria-expanded="false" aria-controls="gp-panel"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg>Ask Grandpa AI</button>
+    <section class="gp-panel" id="gp-panel" aria-label="Ask Grandpa AI" hidden>
+      <div class="gp-head"><h2>Ask Grandpa AI</h2><button class="gp-close" type="button">Close</button></div>
+      <div class="gp-log" role="log" aria-live="polite" tabindex="0"><p class="them">Hello. I can answer questions about The Joshua Legacy Foundation.</p><div class="gp-starters"><button type="button">What does the foundation do?</button><button type="button">How can I help or partner?</button><button type="button">What is the Scholarship Fund?</button></div></div>
+      <form class="gp-form"><textarea aria-label="Your question" placeholder="Write your question" maxlength="800" rows="1"></textarea><button>Send</button></form>
+      <p class="gp-note">This is a computer program and it can be wrong. Do not share private details. <a href="privacy.html">Privacy</a></p>
+    </section>
+  </div>
+  <script src="chat.js" defer></script>
   <!-- /layout:footer -->
   <script src="script.js"></script>
 </body>
