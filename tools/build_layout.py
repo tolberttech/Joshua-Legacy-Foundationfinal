@@ -383,6 +383,6 @@ if __name__ == "__main__":
     rewrite(ROOT / "script.js", lambda js: content.swap(js, SET))
     (ROOT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     if ASSISTANT:
-        (ROOT / "assistant.txt").write_text(facts(), encoding="utf-8")
+        (ROOT / "grandpa-facts.txt").write_text(facts(), encoding="utf-8")
     content.mark_applied(SET)
     print("updated", len(PAGES), "pages")
